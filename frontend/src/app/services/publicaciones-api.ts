@@ -1,7 +1,12 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { PaginaPublicaciones, Publicacion, RankingRespuesta } from '../models/publicacion';
+import {
+  EstadoGuardado,
+  PaginaPublicaciones,
+  Publicacion,
+  RankingRespuesta,
+} from '../models/publicacion';
 import { Comentario, PaginaComentarios } from '../models/comentario';
 
 interface RespuestaLike {
@@ -53,6 +58,15 @@ export class PublicacionesApi {
 
   quitarMeGusta(id: string) {
     return this.http.delete<RespuestaLike>(`${this.api}/${id}/like`);
+  }
+
+  // Guardados (el usuario sale de la cookie: no se manda nada en el body)
+  guardar(id: string) {
+    return this.http.post<EstadoGuardado>(`${this.api}/${id}/guardar`, {});
+  }
+
+  quitarGuardado(id: string) {
+    return this.http.post<EstadoGuardado>(`${this.api}/${id}/quitar-guardado`, {});
   }
 
   // Comentarios

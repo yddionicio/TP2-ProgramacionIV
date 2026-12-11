@@ -57,6 +57,18 @@
             {{ p.meGusta ? '♥ Te gusta' : '♡ Me gusta' }} ({{ p.likesCount }})
           </button>
 
+          <button
+            mat-stroked-button
+            class="boton-guardar"
+            [class.activo]="p.guardada"
+            (click)="alternarGuardado()"
+            [disabled]="guardando()"
+            [attr.aria-pressed]="p.guardada"
+          >
+            <span aria-hidden="true">{{ p.guardada ? '✓' : '🔖' }}</span>
+            {{ p.guardada ? 'Guardada' : 'Guardar' }}
+          </button>
+
           <span class="contador-comentarios">
             💬 {{ totalComentarios() }} {{ totalComentarios() === 1 ? 'comentario' : 'comentarios' }}
           </span>

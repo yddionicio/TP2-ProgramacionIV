@@ -108,8 +108,14 @@
   padding-top: 16px;
   border-top: 1px solid #f1f3f4;
 
-  .boton-like {
+  .boton-like,
+  .boton-guardar {
     font-weight: 500;
+  }
+
+  // El estado se lee por el texto y el ícono; el color solo acompaña
+  .boton-guardar.activo {
+    background-color: #eef2ff;
   }
 
   .contador-comentarios {

@@ -12,6 +12,7 @@ import { Publicacion } from '../../models/publicacion';
 import { Comentario } from '../../models/comentario';
 import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo-pipe';
 import { PublicacionesApi } from '../../services/publicaciones-api';
+import { AccionesPublicacion } from '../../services/acciones-publicacion';
 import { Sesion } from '../../services/sesion';
 import { ModalMensaje } from '../../shared/modal-mensaje/modal-mensaje';
 import { ImagenFallbackDirective } from '../../directives/imagen-fallback.directive';
@@ -40,12 +41,14 @@ export class DetallePublicacion implements OnInit {
   private router = inject(Router);
   private api = inject(PublicacionesApi);
   private dialog = inject(MatDialog);
+  private acciones = inject(AccionesPublicacion);
   sesion = inject(Sesion);
 
   id = '';
   publicacion = signal<Publicacion | null>(null);
   cargando = signal(true);
   noExiste = signal(false);
+  guardando = signal(false); // petición de guardar/quitar en curso (evita el doble clic)
 
   // Comentarios
   comentarios = signal<Comentario[]>([]);
@@ -158,6 +161,46 @@ export class DetallePublicacion implements OnInit {
             ? 'Debés haber iniciado sesión para interactuar con las publicaciones.'
             : (e.error?.message ?? 'No se pudo registrar tu reacción.');
         this.dialog.open(ModalMensaje, { data: { titulo: 'Reacción no registrada', mensaje: msg } });
+      },
+    });
+  }
+
+  alternarGuardado() {
+    const pub = this.publicacion();
+    if (!pub || this.guardando()) return;
+    this.guardando.set(true);
+
+    this.acciones.alternarGuardado(pub).subscribe({
+      next: (estado) => {
+        // El servidor es la fuente de verdad: usamos SU respuesta, creando un objeto nuevo
+        this.publicacion.update((actual) =>
+          actual
+            ? { ...actual, guardada: estado.guardada, guardadosCount: estado.guardadosCount }
+            : null,
+        );
+        this.guardando.set(false);
+      },
+      error: (e) => {
+        this.guardando.set(false);
+        if (e.status === 401) return; // ya lo maneja el interceptor (modal + login)
+        if (e.status === 404) {
+          this.dialog
+            .open(ModalMensaje, {
+              data: {
+                titulo: 'Publicación no disponible',
+                mensaje: 'Esta publicación ya no existe.',
+              },
+            })
+            .afterClosed()
+            .subscribe(() => this.router.navigate(['/publicaciones']));
+          return;
+        }
+        this.dialog.open(ModalMensaje, {
+          data: {
+            titulo: 'No se pudo guardar',
+            mensaje: e.error?.message ?? 'No pudimos actualizar tus guardados. Intentá nuevamente.',
+          },
+        });
       },
     });
   }

@@ -10,7 +10,15 @@ export interface Publicacion {
   likesCount: number;
   comentariosCount?: number;
   meGusta: boolean;
+  guardada: boolean;
+  guardadosCount: number;
   createdAt: string;
+}
+
+// Lo que responde el servidor al guardar o quitar de guardados
+export interface EstadoGuardado {
+  guardada: boolean;
+  guardadosCount: number;
 }
 
 export interface PaginaPublicaciones {

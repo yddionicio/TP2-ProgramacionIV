@@ -10,7 +10,7 @@ import { PublicacionesModule } from './publicaciones/publicaciones.module';
 
 @Module({
   imports: [
-    // Carga las variables del archivo .env y las hace accesibles en toda la app
+    // Carga las variables del archivo .env y las hace accesibles en toda la app 
     ConfigModule.forRoot({ isGlobal: true }),
 
     // Conexión a MongoDB, leyendo la URI desde el .env
@@ -25,7 +25,7 @@ import { PublicacionesModule } from './publicaciones/publicaciones.module';
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
-    }),
+    }), 
 
     // Módulos de la aplicación
     UsersModule,
