@@ -8,9 +8,11 @@ import { ComentariosController } from './comentarios.controller';
 import { ComentariosService } from './comentarios.service';
 import { EstadisticasController } from './estadisticas.controller';
 import { EstadisticasService } from './estadisticas.service';
+import { GuardadosService } from './guardados.service';
 import { Publicacion, PublicacionSchema } from './schemas/publicacion.schema';
 import { Like, LikeSchema } from './schemas/like.schema';
 import { Comentario, ComentarioSchema } from './schemas/comentario.schema';
+import { Guardado, GuardadoSchema } from './schemas/guardado.schema';
 import { User, UserSchema } from '../users/schemas/user.schema';
 
 @Module({
@@ -19,6 +21,7 @@ import { User, UserSchema } from '../users/schemas/user.schema';
       { name: Publicacion.name, schema: PublicacionSchema },
       { name: Like.name, schema: LikeSchema },
       { name: Comentario.name, schema: ComentarioSchema },
+      { name: Guardado.name, schema: GuardadoSchema },
       { name: User.name, schema: UserSchema },
     ]),
     CloudinaryModule,
@@ -33,6 +36,7 @@ import { User, UserSchema } from '../users/schemas/user.schema';
     PublicacionesService,
     ComentariosService,
     EstadisticasService,
+    GuardadosService,
   ],
   exports: [
     PublicacionesService,

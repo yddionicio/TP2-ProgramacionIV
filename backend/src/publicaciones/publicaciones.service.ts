@@ -6,6 +6,7 @@ import { UsuarioToken } from '../auth/usuario-actual.decorator';
 import { Publicacion, PublicacionDocument } from './schemas/publicacion.schema';
 import { Like, LikeDocument } from './schemas/like.schema';
 import { User, UserDocument } from '../users/schemas/user.schema';
+import { GuardadosService } from './guardados.service';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
 import { RankingDto } from './dto/ranking.dto';
@@ -25,7 +26,21 @@ export class PublicacionesService {
     @InjectModel(Like.name) private readonly likeModel: Model<LikeDocument>,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly cloudinary: CloudinaryService,
+    private readonly guardados: GuardadosService,
   ) {}
+
+  // Para los ids de UNA página: cuáles likeó y cuáles guardó el usuario actual.
+  // Dos consultas en paralelo (no una por publicación): evita el problema N+1.
+  private async estadoDelUsuario(ids: Types.ObjectId[], usuarioId: string) {
+    const [likes, guardadas] = await Promise.all([
+      this.likeModel
+        .find({ usuario: new Types.ObjectId(usuarioId), publicacion: { $in: ids } })
+        .select('publicacion').lean(),
+      this.guardados.cuales(usuarioId, ids),
+    ]);
+    const likeadas = new Set(likes.map((l) => l.publicacion.toString()));
+    return { likeadas, guardadas };
+  }
 
   async crear(dto: CrearPublicacionDto, usuarioId: string, file?: Express.Multer.File) {
     let imagenUrl: string | undefined;
@@ -51,7 +66,7 @@ export class PublicacionesService {
       imagenPublicId,
     });
     await pub.populate('autor', CAMPOS_AUTOR);
-    return { ...pub.toObject(), meGusta: false };
+    return { ...pub.toObject(), meGusta: false, guardada: false, guardadosCount: 0 };
   }
 
   async listar(q: ListarPublicacionesDto, usuarioId: string) {
@@ -77,18 +92,20 @@ export class PublicacionesService {
       this.pubModel.countDocuments(filtro),
     ]);
 
-    // qué publicaciones de esta página ya likeó el usuario actual
-    const likes = await this.likeModel
-      .find({ usuario: new Types.ObjectId(usuarioId), publicacion: { $in: items.map((i) => i._id) } })
-      .select('publicacion').lean();
-    const likeadas = new Set(likes.map((l) => l.publicacion.toString()));
+    // qué publicaciones de esta página ya likeó y guardó el usuario actual
+    const { likeadas, guardadas } = await this.estadoDelUsuario(
+      items.map((i) => i._id),
+      usuarioId,
+    );
 
     return {
       items: items.map((i) => ({
         ...i,
         categoria: i.categoria || 'idea',
         comentariosCount: i.comentariosCount ?? 0,
+        guardadosCount: i.guardadosCount ?? 0, // publicaciones viejas no tienen el campo
         meGusta: likeadas.has(i._id.toString()),
+        guardada: guardadas.has(i._id.toString()),
       })),
       total,
       offset: q.offset,
@@ -105,16 +122,15 @@ export class PublicacionesService {
       throw new NotFoundException('Esta publicación no existe o fue eliminada');
     }
 
-    const like = await this.likeModel.exists({
-      usuario: new Types.ObjectId(usuarioId),
-      publicacion: new Types.ObjectId(id),
-    });
+    const { likeadas, guardadas } = await this.estadoDelUsuario([pub._id], usuarioId);
 
     return {
       ...pub.toObject(),
       categoria: pub.categoria || 'idea',
       comentariosCount: pub.comentariosCount ?? 0,
-      meGusta: !!like,
+      guardadosCount: pub.guardadosCount ?? 0,
+      meGusta: likeadas.has(pub._id.toString()),
+      guardada: guardadas.has(pub._id.toString()),
     };
   }
 
