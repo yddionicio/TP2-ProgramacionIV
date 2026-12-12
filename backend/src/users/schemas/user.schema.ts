@@ -17,7 +17,8 @@ export class User {
   @Prop({ required: true, unique: true, trim: true })
   nombreUsuario: string;
 
-  @Prop({ required: true })
+  // select: false → las consultas NO traen el hash salvo que se pida con .select('+password')
+  @Prop({ required: true, select: false })
   password: string; // se guarda el hash, nunca la contraseña real
 
   @Prop({ required: true })
