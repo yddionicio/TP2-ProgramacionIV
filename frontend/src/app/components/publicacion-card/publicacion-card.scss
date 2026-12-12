@@ -59,6 +59,18 @@
 .autor { display: flex; align-items: center; gap: 6px; opacity: 0.8; }
 .avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
 
+// Franja "Te la compartió @…" (solo existe en la pantalla Compartidos)
+.compartido-por {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  background: #f1f5fe;
+  color: #3c4043;
+  font-size: 13px;
+}
+
 mat-card-actions {
   display: flex;
   align-items: center;

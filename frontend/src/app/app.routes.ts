@@ -29,6 +29,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/guardados/guardados').then((m) => m.Guardados),
   },
   {
+    path: 'compartidos',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/compartidos/compartidos').then((m) => m.Compartidos),
+  },
+  {
     path: 'ranking',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/ranking/ranking').then((m) => m.Ranking),

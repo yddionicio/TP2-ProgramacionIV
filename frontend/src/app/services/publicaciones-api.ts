@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import {
   EstadoGuardado,
+  PaginaCompartidas,
   PaginaPublicaciones,
   Publicacion,
   RankingRespuesta,
@@ -41,6 +42,13 @@ export class PublicacionesApi {
   listarGuardadas(p: { offset: number; limit: number }) {
     const params = new HttpParams().set('offset', p.offset).set('limit', p.limit);
     return this.http.get<PaginaPublicaciones>(`${this.api}/guardadas`, { params });
+  }
+
+  // Pantalla "Compartidos": lo que OTROS le compartieron al usuario de la cookie.
+  // No se manda ningún id de usuario: el servidor lo saca del token.
+  listarCompartidas(p: { offset: number; limit: number }) {
+    const params = new HttpParams().set('offset', p.offset).set('limit', p.limit);
+    return this.http.get<PaginaCompartidas>(`${this.api}/compartidas`, { params });
   }
 
   obtenerPorId(id: string) {

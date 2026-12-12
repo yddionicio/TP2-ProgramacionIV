@@ -1,0 +1,46 @@
+<section class="contenedor">
+  <header class="cabecera">
+    <h2>Ideas que te compartieron</h2>
+    @if (total() > 0) {
+      <span class="contador">{{ total() }} {{ total() === 1 ? 'publicación' : 'publicaciones' }}</span>
+    }
+  </header>
+
+  <!-- Aviso para lectores de pantalla: no se ve, pero se lee cuando cambia -->
+  <div class="solo-lectores" role="status" aria-live="polite">{{ anuncio() }}</div>
+
+  @if (cargando()) {
+    <div class="mensaje-estado">
+      <p>Cargando las publicaciones que te compartieron...</p>
+    </div>
+  } @else if (error(); as mensaje) {
+    <div class="mensaje-estado error">
+      <p>{{ mensaje }}</p>
+      <button mat-flat-button (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (publicaciones().length === 0) {
+    <div class="mensaje-estado">
+      <p>Todavía nadie te compartió una publicación. Cuando alguien lo haga, la vas a ver acá.</p>
+      <a mat-stroked-button routerLink="/publicaciones">Ir al tablero</a>
+    </div>
+  } @else {
+    <div class="grilla">
+      @for (p of publicaciones(); track p._id) {
+        <app-publicacion-card
+          [publicacion]="p"
+          [compartidoPor]="p.compartidoPor"
+          [totalCompartidores]="p.totalCompartidores"
+          [puedeEliminar]="puedeEliminar(p)"
+          [guardando]="guardandoIds().has(p._id)"
+          (alternarMeGusta)="alternarMeGusta($event)"
+          (alternarGuardado)="alternarGuardado($event)"
+          (eliminar)="eliminar($event)" />
+      }
+    </div>
+  }
+
+  @if (!cargando() && !error() && total() > 0) {
+    <mat-paginator [length]="total()" [pageSize]="pageSize" [pageIndex]="pageIndex"
+      [pageSizeOptions]="[6, 12, 24]" (page)="cambiarPagina($event)" />
+  }
+</section>

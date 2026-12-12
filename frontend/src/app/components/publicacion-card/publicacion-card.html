@@ -1,4 +1,22 @@
 <mat-card class="tarjeta" appResaltar colorResaltado="#f8fafc">
+  <!-- Solo en la pantalla Compartidos: quién(es) te la compartieron. Sin el input, no se dibuja nada. -->
+  @if (compartidoPor?.length) {
+    @let ultimo = compartidoPor![0];
+    @let cantidad = cantidadCompartidores;
+    <p class="compartido-por">
+      <img class="avatar" [src]="ultimo.usuario.imagenPerfil" alt="" appImagenFallback />
+      <span>
+        @if (cantidad === 1) {
+          Te la compartió &#64;{{ ultimo.usuario.nombreUsuario }}
+        } @else if (cantidad === 2) {
+          Te la compartieron &#64;{{ ultimo.usuario.nombreUsuario }} y &#64;{{ compartidoPor![1].usuario.nombreUsuario }}
+        } @else {
+          Te la compartieron &#64;{{ ultimo.usuario.nombreUsuario }}, &#64;{{ compartidoPor![1].usuario.nombreUsuario }} y {{ cantidad - 2 }} más
+        }
+        · <span [title]="ultimo.fecha | date: 'dd/MM/yyyy HH:mm'">{{ ultimo.fecha | tiempoRelativo }}</span>
+      </span>
+    </p>
+  }
   @if (publicacion.imagenUrl) {
     <a [routerLink]="['/publicaciones', publicacion._id]" class="enlace-img">
       <img mat-card-image [src]="publicacion.imagenUrl" [alt]="publicacion.titulo" loading="lazy" appImagenFallback />

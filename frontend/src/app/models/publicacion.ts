@@ -35,6 +35,26 @@ export interface PaginaPublicaciones {
   limit: number;
 }
 
+// Una persona que te compartió una publicación, y cuándo.
+// _id null = el usuario ya no existe ("Usuario eliminado").
+export interface Compartidor {
+  usuario: { _id: string | null; nombreUsuario: string; imagenPerfil?: string | null };
+  fecha: string;
+}
+
+// Ítem de la pantalla Compartidos: una publicación normal + quiénes te la compartieron
+export interface PublicacionCompartida extends Publicacion {
+  compartidoPor: Compartidor[]; // los 5 más recientes, del más nuevo al más viejo
+  totalCompartidores: number; // cuántas personas te la compartieron en total
+}
+
+export interface PaginaCompartidas {
+  items: PublicacionCompartida[];
+  total: number;
+  offset: number;
+  limit: number;
+}
+
 export interface RankingItem {
   posicion: number;
   puntos: number;

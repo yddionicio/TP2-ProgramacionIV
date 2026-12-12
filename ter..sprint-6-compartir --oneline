@@ -1,0 +1,14 @@
+[33mbfbdc38[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32msprint-6-compartir[m[33m)[m Seguridad: ocultar el hash de la contrasena por defecto (select: false)
+ .../src/publicaciones/compartidos.service.spec.ts  | 113 [32m+++++++++++++++++++++[m
+ backend/src/publicaciones/compartidos.service.ts   |  59 [32m+++++++++++[m
+ .../publicaciones/dto/compartir-publicacion.dto.ts |   8 [32m++[m
+ .../src/publicaciones/publicaciones.controller.ts  |  12 [32m+++[m
+ backend/src/publicaciones/publicaciones.module.ts  |   4 [32m+[m
+ backend/src/publicaciones/publicaciones.service.ts |  11 [32m+[m[31m-[m
+ .../src/publicaciones/schemas/compartido.schema.ts |  20 [32m++++[m
+ .../publicaciones/schemas/publicacion.schema.ts    |   1 [32m+[m
+ backend/src/users/dto/buscar-usuarios.dto.ts       |  18 [32m++++[m
+ backend/src/users/users.controller.ts              |   8 [32m++[m
+ backend/src/users/users.service.spec.ts            |  77 [32m++++++++++++++[m
+ backend/src/users/users.service.ts                 |  26 [32m++++[m[31m-[m
+ 12 files changed, 355 insertions(+), 2 deletions(-)
