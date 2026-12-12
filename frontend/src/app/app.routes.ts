@@ -24,6 +24,11 @@ export const routes: Routes = [
       import('./pages/detalle-publicacion/detalle-publicacion').then((m) => m.DetallePublicacion),
   },
   {
+    path: 'guardados',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/guardados/guardados').then((m) => m.Guardados),
+  },
+  {
     path: 'ranking',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/ranking/ranking').then((m) => m.Ranking),

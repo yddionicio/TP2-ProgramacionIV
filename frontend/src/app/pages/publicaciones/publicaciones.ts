@@ -13,6 +13,7 @@ import { PublicacionCard } from '../../components/publicacion-card/publicacion-c
 import { Publicacion } from '../../models/publicacion';
 import { FiltrarPublicacionesPipe } from '../../pipes/filtrar-publicaciones-pipe';
 import { PublicacionesApi } from '../../services/publicaciones-api';
+import { AccionesPublicacion } from '../../services/acciones-publicacion';
 import { Sesion } from '../../services/sesion';
 import { ModalMensaje } from '../../shared/modal-mensaje/modal-mensaje';
 
@@ -57,8 +58,10 @@ export class Publicaciones implements OnInit {
   private api = inject(PublicacionesApi);
   private sesion = inject(Sesion);
   private dialog = inject(MatDialog);
+  private acciones = inject(AccionesPublicacion);
 
   publicaciones = signal<Publicacion[]>([]);
+  guardandoIds = signal<Set<string>>(new Set()); // tarjetas con una petición de guardar en curso
   total = signal(0);
   orden = signal<'fecha' | 'likes'>('fecha');
   categoriaFiltro = signal<string>('');
@@ -117,19 +120,44 @@ export class Publicaciones implements OnInit {
   }
 
   alternarMeGusta(p: Publicacion) {
-    const peticion = p.meGusta ? this.api.quitarMeGusta(p._id) : this.api.darMeGusta(p._id);
-    peticion.subscribe({
+    this.acciones.alternarMeGusta(p).subscribe({
       next: (r) => {
         this.publicaciones.update((l) =>
           l.map((x) => (x._id === p._id ? { ...x, likesCount: r.likesCount, meGusta: r.meGusta } : x)));
       },
-      error: (e) => {
-        const msg =
-          e.status === 401
-            ? 'Debés haber iniciado sesión para interactuar con las publicaciones.'
-            : (e.error?.message ?? 'No se pudo registrar tu reacción en este momento. Intentá nuevamente.');
-        this.aviso('Reacción no registrada', msg);
+      error: (e) => this.aviso('Reacción no registrada', this.acciones.mensajeErrorMeGusta(e)),
+    });
+  }
+
+  alternarGuardado(p: Publicacion) {
+    if (this.guardandoIds().has(p._id)) return; // evita el doble clic
+    this.marcarGuardando(p._id, true);
+    this.acciones.alternarGuardado(p).subscribe({
+      next: (estado) => {
+        // El servidor es la fuente de verdad: usamos SU respuesta, creando objetos nuevos
+        this.publicaciones.update((l) =>
+          l.map((x) => (x._id === p._id ? { ...x, ...estado } : x)));
+        this.marcarGuardando(p._id, false);
       },
+      error: (e) => {
+        this.marcarGuardando(p._id, false);
+        if (e.status === 401) return; // ya lo maneja el interceptor
+        if (e.status === 404) {
+          this.acciones.avisarQueNoExiste();
+          this.cargar(); // la publicación ya no está: recargamos la página del tablero
+          return;
+        }
+        this.aviso('No se pudo guardar', e.error?.message ?? 'No pudimos actualizar tus guardados. Intentá nuevamente.');
+      },
+    });
+  }
+
+  private marcarGuardando(id: string, enCurso: boolean) {
+    this.guardandoIds.update((s) => {
+      const copia = new Set(s); // Set nuevo: la signal detecta el cambio
+      if (enCurso) copia.add(id);
+      else copia.delete(id);
+      return copia;
     });
   }
 
@@ -138,36 +166,12 @@ export class Publicaciones implements OnInit {
   }
 
   eliminar(p: Publicacion) {
-    this.dialog
-      .open(ModalMensaje, {
-        data: {
-          titulo: 'Eliminar publicación',
-          mensaje: `¿Estás seguro de que querés eliminar "${p.titulo}"? Esta acción no se puede deshacer.`,
-          confirmar: true,
-        },
-      })
-      .afterClosed()
-      .subscribe((ok) => {
-        if (!ok) return;
-        this.api.eliminar(p._id).subscribe({
-          next: () => {
-            this.cargar();
-            this.dialog.open(ModalMensaje, {
-              data: {
-                titulo: 'Publicación eliminada',
-                mensaje: 'La publicación fue eliminada correctamente.',
-              },
-            });
-          },
-          error: (e) => {
-            const msg =
-              e.status === 403
-                ? 'No tenés permisos para eliminar esta publicación.'
-                : (e.error?.message ?? 'Ocurrió un error al intentar eliminar la publicación.');
-            this.aviso('No se pudo eliminar', msg);
-          },
-        });
-      });
+    this.acciones.eliminar(p).subscribe({
+      next: (eliminada) => {
+        if (eliminada) this.cargar();
+      },
+      error: (e) => this.aviso('No se pudo eliminar', this.acciones.mensajeErrorEliminar(e)),
+    });
   }
 
   nueva() {
@@ -189,6 +193,6 @@ export class Publicaciones implements OnInit {
   }
 
   private aviso(titulo: string, mensaje?: string) {
-    this.dialog.open(ModalMensaje, { data: { titulo, mensaje: mensaje ?? 'Ocurrió un error inesperado.' } });
+    this.acciones.aviso(titulo, mensaje);
   }
 }

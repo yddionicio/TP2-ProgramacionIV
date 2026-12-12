@@ -30,6 +30,9 @@ import { ResaltarDirective } from '../../directives/resaltar.directive';
 export class PublicacionCard {
   @Input({ required: true }) publicacion!: Publicacion;
   @Input() puedeEliminar = false;
+  @Input() guardando = false; // la página avisa que la petición de guardar está en curso
   @Output() alternarMeGusta = new EventEmitter<Publicacion>();
+  // La tarjeta NO llama a la API: solo avisa a la página, que decide qué hacer
+  @Output() alternarGuardado = new EventEmitter<Publicacion>();
   @Output() eliminar = new EventEmitter<Publicacion>();
 }

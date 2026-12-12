@@ -9,7 +9,7 @@ import {
 } from '../models/publicacion';
 import { Comentario, PaginaComentarios } from '../models/comentario';
 
-interface RespuestaLike {
+export interface RespuestaLike {
   likesCount: number;
   meGusta: boolean;
 }
@@ -33,6 +33,12 @@ export class PublicacionesApi {
     if (p.usuario) params = params.set('usuario', p.usuario);
     if (p.categoria) params = params.set('categoria', p.categoria);
     return this.http.get<PaginaPublicaciones>(this.api, { params });
+  }
+
+  // Pantalla "Guardados": el usuario sale de la cookie, nunca de la URL
+  listarGuardadas(p: { offset: number; limit: number }) {
+    const params = new HttpParams().set('offset', p.offset).set('limit', p.limit);
+    return this.http.get<PaginaPublicaciones>(`${this.api}/guardadas`, { params });
   }
 
   obtenerPorId(id: string) {

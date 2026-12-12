@@ -30,6 +30,18 @@
     <a mat-button [routerLink]="['/publicaciones', publicacion._id]" class="boton-comentarios">
       💬 {{ publicacion.comentariosCount ?? 0 }}
     </a>
+    <button
+      mat-button
+      type="button"
+      class="boton-guardar"
+      [class.activo]="publicacion.guardada"
+      (click)="alternarGuardado.emit(publicacion)"
+      [disabled]="guardando"
+      [attr.aria-pressed]="publicacion.guardada"
+    >
+      <span aria-hidden="true">{{ publicacion.guardada ? '✓' : '🔖' }}</span>
+      {{ publicacion.guardada ? 'Guardada' : 'Guardar' }}
+    </button>
     <span class="espaciador"></span>
     @if (puedeEliminar) {
       <button mat-button color="warn" (click)="eliminar.emit(publicacion)">Eliminar</button>

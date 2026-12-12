@@ -67,6 +67,11 @@ mat-card-actions {
     flex: 1;
   }
 
+  // El estado se lee por el texto y el ícono; el color solo acompaña
+  .boton-guardar.activo {
+    background-color: #eef2ff;
+  }
+
   .boton-comentarios {
     font-size: 13px;
     color: #5f6368;

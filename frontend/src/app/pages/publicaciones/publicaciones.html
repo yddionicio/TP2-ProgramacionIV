@@ -63,7 +63,9 @@
             <app-publicacion-card
               [publicacion]="p"
               [puedeEliminar]="puedeEliminar(p)"
+              [guardando]="guardandoIds().has(p._id)"
               (alternarMeGusta)="alternarMeGusta($event)"
+              (alternarGuardado)="alternarGuardado($event)"
               (eliminar)="eliminar($event)" />
           }
         </div>
