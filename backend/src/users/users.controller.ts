@@ -23,6 +23,7 @@ import { perfilUpload } from '../common/multer.config';
 import { UsersService } from './users.service';
 import { ListarUsuariosDto } from './dto/listar-usuarios.dto';
 import { CrearUsuarioDto } from './dto/crear-usuario.dto';
+import { BuscarUsuariosDto } from './dto/buscar-usuarios.dto';
 
 @Controller('users')
 @UseGuards(AuthGuard)
@@ -34,6 +35,13 @@ export class UsersController {
     const user = await this.users.findById(u.sub);
     if (!user || !user.activo) throw new UnauthorizedException('Usuario no disponible');
     return user; // la contraseña no sale (select: false)
+  }
+
+  // Abierta a CUALQUIER usuario logueado (solo el AuthGuard de la clase, sin RolesGuard).
+  // Va antes de las rutas con parámetro (:id) para que "buscar" nunca se tome como un id.
+  @Get('buscar') // 200
+  buscar(@Query() q: BuscarUsuariosDto, @UsuarioActual() u: UsuarioToken) {
+    return this.users.buscar(q.q, q.limit, u.sub);
   }
 
   @Get()

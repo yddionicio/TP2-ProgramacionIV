@@ -66,7 +66,13 @@ export class PublicacionesService {
       imagenPublicId,
     });
     await pub.populate('autor', CAMPOS_AUTOR);
-    return { ...pub.toObject(), meGusta: false, guardada: false, guardadosCount: 0 };
+    return {
+      ...pub.toObject(),
+      meGusta: false,
+      guardada: false,
+      guardadosCount: 0,
+      compartidosCount: 0,
+    };
   }
 
   async listar(q: ListarPublicacionesDto, usuarioId: string) {
@@ -104,6 +110,7 @@ export class PublicacionesService {
         categoria: i.categoria || 'idea',
         comentariosCount: i.comentariosCount ?? 0,
         guardadosCount: i.guardadosCount ?? 0, // publicaciones viejas no tienen el campo
+        compartidosCount: i.compartidosCount ?? 0,
         meGusta: likeadas.has(i._id.toString()),
         guardada: guardadas.has(i._id.toString()),
       })),
@@ -129,6 +136,7 @@ export class PublicacionesService {
         categoria: i.categoria || 'idea',
         comentariosCount: i.comentariosCount ?? 0,
         guardadosCount: i.guardadosCount ?? 0,
+        compartidosCount: i.compartidosCount ?? 0,
         meGusta: likeadas.has(i._id.toString()),
         guardada: true,
       })),
@@ -154,6 +162,7 @@ export class PublicacionesService {
       categoria: pub.categoria || 'idea',
       comentariosCount: pub.comentariosCount ?? 0,
       guardadosCount: pub.guardadosCount ?? 0,
+      compartidosCount: pub.compartidosCount ?? 0,
       meGusta: likeadas.has(pub._id.toString()),
       guardada: guardadas.has(pub._id.toString()),
     };

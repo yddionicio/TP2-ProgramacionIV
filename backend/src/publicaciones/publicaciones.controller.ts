@@ -10,6 +10,8 @@ import { ListarGuardadasDto } from './dto/listar-guardadas.dto';
 import { RankingDto } from './dto/ranking.dto';
 import { PublicacionesService } from './publicaciones.service';
 import { GuardadosService } from './guardados.service';
+import { CompartidosService } from './compartidos.service';
+import { CompartirPublicacionDto } from './dto/compartir-publicacion.dto';
 
 @Controller('publicaciones')
 @UseGuards(AuthGuard) // toda la app exige estar logueado
@@ -17,6 +19,7 @@ export class PublicacionesController {
   constructor(
     private readonly service: PublicacionesService,
     private readonly guardados: GuardadosService,
+    private readonly compartidos: CompartidosService,
   ) {}
 
   @Post() // 201
@@ -70,5 +73,14 @@ export class PublicacionesController {
   @HttpCode(200) // POST responde 201 por defecto, pero acá no se crea nada
   quitarGuardado(@Param('id', ParseObjectIdPipe) id: string, @UsuarioActual() u: UsuarioToken) {
     return this.guardados.quitar(id, u.sub);
+  }
+
+  @Post(':id/compartir') // 201: se creó un compartido
+  compartir(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Body() dto: CompartirPublicacionDto,
+    @UsuarioActual() u: UsuarioToken, // quién comparte: SIEMPRE del token
+  ) {
+    return this.compartidos.compartir(id, u.sub, dto.destinatarioId);
   }
 }

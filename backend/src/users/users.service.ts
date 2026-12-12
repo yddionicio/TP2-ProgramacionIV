@@ -6,11 +6,20 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { CloudinaryService } from '../common/cloudinary/cloudinary.service';
 import { User, UserDocument } from './schemas/user.schema';
 import { ListarUsuariosDto } from './dto/listar-usuarios.dto';
+
+// Convierte los caracteres especiales de una regex en texto literal ("a.b" busca "a.b", no "a?b").
+// Sin esto, alguien podría mandar ".*" (traer todo) o un patrón carísimo que trabe la base.
+export function escaparRegex(texto: string): string {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Lo ÚNICO que se muestra de otro usuario en la búsqueda (nunca correo, nombre real, perfil...)
+const CAMPOS_PUBLICOS = '_id nombreUsuario imagenPerfil';
 
 @Injectable()
 export class UsersService implements OnModuleInit {
@@ -126,6 +135,21 @@ export class UsersService implements OnModuleInit {
       offset: q.offset,
       limit: q.limit,
     };
+  }
+
+  // Búsqueda para elegir a quién compartir: nombreUsuario que EMPIECE con q, sin distinguir
+  // mayúsculas. Excluye al que busca (sale del token) y a los deshabilitados.
+  buscar(q: string, limit: number, usuarioId: string) {
+    return this.model
+      .find({
+        nombreUsuario: { $regex: `^${escaparRegex(q)}`, $options: 'i' },
+        _id: { $ne: new Types.ObjectId(usuarioId) },
+        activo: { $ne: false }, // { $ne: false } también acepta usuarios viejos sin el campo
+      })
+      .select(CAMPOS_PUBLICOS)
+      .sort({ nombreUsuario: 1 })
+      .limit(limit)
+      .lean();
   }
 
   async deshabilitar(id: string, adminId: string) {
