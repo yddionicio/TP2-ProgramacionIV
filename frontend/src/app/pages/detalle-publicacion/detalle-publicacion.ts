@@ -16,6 +16,11 @@ import { AccionesPublicacion } from '../../services/acciones-publicacion';
 import { Sesion } from '../../services/sesion';
 import { ModalMensaje } from '../../shared/modal-mensaje/modal-mensaje';
 import { ImagenFallbackDirective } from '../../directives/imagen-fallback.directive';
+import {
+  CompartirDialog,
+  CompartirDialogData,
+  ResultadoCompartir,
+} from '../../components/compartir-dialog/compartir-dialog';
 
 @Component({
   selector: 'app-detalle-publicacion',
@@ -49,6 +54,7 @@ export class DetallePublicacion implements OnInit {
   cargando = signal(true);
   noExiste = signal(false);
   guardando = signal(false); // petición de guardar/quitar en curso (evita el doble clic)
+  avisoCompartido = signal(''); // confirmación visible después de compartir
 
   // Comentarios
   comentarios = signal<Comentario[]>([]);
@@ -203,6 +209,38 @@ export class DetallePublicacion implements OnInit {
         });
       },
     });
+  }
+
+  abrirCompartir() {
+    const pub = this.publicacion();
+    if (!pub) return;
+    this.avisoCompartido.set('');
+
+    this.dialog
+      .open<CompartirDialog, CompartirDialogData, ResultadoCompartir>(CompartirDialog, {
+        data: { id: pub._id, titulo: pub.titulo },
+        width: '440px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .subscribe((r) => {
+        if (!r) return; // la persona canceló
+        if (r.tipo === 'compartida') {
+          // Valor que devolvió el servidor, en un objeto nuevo (inmutable)
+          this.publicacion.update((actual) =>
+            actual ? { ...actual, compartidosCount: r.compartidosCount } : null,
+          );
+          this.avisoCompartido.set(`Compartiste esta publicación con @${r.nombreUsuario}`);
+          return;
+        }
+        // r.tipo === 'no-existe': mismo manejo que el 404 al guardar
+        this.dialog
+          .open(ModalMensaje, {
+            data: { titulo: 'Publicación no disponible', mensaje: 'Esta publicación ya no existe.' },
+          })
+          .afterClosed()
+          .subscribe(() => this.router.navigate(['/publicaciones']));
+      });
   }
 
   puedeEliminar(): boolean {

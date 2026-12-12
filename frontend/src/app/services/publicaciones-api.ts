@@ -6,7 +6,9 @@ import {
   PaginaPublicaciones,
   Publicacion,
   RankingRespuesta,
+  RespuestaCompartir,
 } from '../models/publicacion';
+import { UsuarioBusqueda } from '../models/usuario';
 import { Comentario, PaginaComentarios } from '../models/comentario';
 
 export interface RespuestaLike {
@@ -73,6 +75,18 @@ export class PublicacionesApi {
 
   quitarGuardado(id: string) {
     return this.http.post<EstadoGuardado>(`${this.api}/${id}/quitar-guardado`, {});
+  }
+
+  // Compartir
+  // Busca usuarios por el comienzo del nombre de usuario (el servidor excluye al usuario actual)
+  buscarUsuarios(q: string, limit = 8) {
+    const params = new HttpParams().set('q', q).set('limit', limit);
+    return this.http.get<UsuarioBusqueda[]>(`${environment.apiUrl}/users/buscar`, { params });
+  }
+
+  // Solo se manda el destinatario: quién comparte lo saca el servidor de la cookie
+  compartir(id: string, destinatarioId: string) {
+    return this.http.post<RespuestaCompartir>(`${this.api}/${id}/compartir`, { destinatarioId });
   }
 
   // Comentarios

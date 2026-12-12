@@ -12,7 +12,14 @@ export interface Publicacion {
   meGusta: boolean;
   guardada: boolean;
   guardadosCount: number;
+  compartidosCount: number;
   createdAt: string;
+}
+
+// Lo que responde el servidor al compartir
+export interface RespuestaCompartir {
+  compartida: boolean;
+  compartidosCount: number;
 }
 
 // Lo que responde el servidor al guardar o quitar de guardados

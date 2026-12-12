@@ -47,6 +47,10 @@
 
         <p class="mensaje" [class.mensaje-grande]="!p.imagenUrl">{{ p.mensaje }}</p>
 
+        @if (avisoCompartido()) {
+          <p class="aviso-compartido">{{ avisoCompartido() }}</p>
+        }
+
         <div class="acciones-publicacion">
           <button
             mat-stroked-button
@@ -67,6 +71,11 @@
           >
             <span aria-hidden="true">{{ p.guardada ? '✓' : '🔖' }}</span>
             {{ p.guardada ? 'Guardada' : 'Guardar' }}
+          </button>
+
+          <button mat-stroked-button class="boton-compartir" type="button" (click)="abrirCompartir()">
+            <span aria-hidden="true">📤</span>
+            Compartir ({{ p.compartidosCount ?? 0 }})
           </button>
 
           <span class="contador-comentarios">

@@ -1,0 +1,64 @@
+.subtitulo {
+  margin: 0 0 12px;
+  color: #5f6368;
+  font-style: italic;
+}
+
+.campo {
+  width: 100%;
+}
+
+.estado p {
+  margin: 4px 0 12px;
+  color: #5f6368;
+}
+
+.texto-error {
+  color: #c5221f;
+  margin: 8px 0;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+// Cada resultado es un botón de verdad (se puede usar con teclado), con aspecto de fila
+.resultado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #1a73e8;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.enviando {
+  margin: 8px 0 0;
+  color: #5f6368;
+}

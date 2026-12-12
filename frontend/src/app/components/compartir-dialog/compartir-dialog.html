@@ -1,0 +1,64 @@
+<h2 mat-dialog-title>Compartir publicación</h2>
+
+<mat-dialog-content>
+  <p class="subtitulo">"{{ data.titulo }}"</p>
+
+  <mat-form-field appearance="outline" class="campo">
+    <mat-label>Buscar usuario</mat-label>
+    <input
+      matInput
+      cdkFocusInitial
+      [formControl]="busqueda"
+      maxlength="30"
+      autocomplete="off"
+      placeholder="Escribí el nombre de usuario"
+    />
+  </mat-form-field>
+
+  <!-- Estado de la búsqueda: role="status" hace que el lector de pantalla lo lea al cambiar -->
+  <div class="estado" role="status" aria-live="polite">
+    @switch (estado()) {
+      @case ('ayuda') { <p>Escribí al menos 2 letras para buscar</p> }
+      @case ('cargando') { <p>Buscando usuarios...</p> }
+      @case ('vacio') { <p>No encontramos usuarios con ese nombre</p> }
+      @case ('error') { <p class="texto-error">No pudimos buscar usuarios en este momento.</p> }
+    }
+  </div>
+
+  @if (estado() === 'error') {
+    <button mat-stroked-button type="button" (click)="reintentar()">Reintentar</button>
+  }
+
+  <!-- Error al compartir: role="alert" se anuncia enseguida -->
+  @if (mensajeError()) {
+    <p class="texto-error" role="alert">{{ mensajeError() }}</p>
+  }
+
+  @if (estado() === 'resultados') {
+    <ul class="lista" aria-label="Usuarios encontrados">
+      @for (u of usuarios(); track u._id) {
+        <li>
+          <button
+            type="button"
+            class="resultado"
+            appResaltar
+            (click)="elegir(u)"
+            [disabled]="enviando()"
+            [attr.aria-label]="'Compartir con @' + u.nombreUsuario"
+          >
+            <img class="avatar" [src]="u.imagenPerfil" alt="" appImagenFallback />
+            <span>&#64;{{ u.nombreUsuario }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (enviando()) {
+    <p class="enviando" role="status">Compartiendo...</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button" [disabled]="enviando()">Cancelar</button>
+</mat-dialog-actions>
