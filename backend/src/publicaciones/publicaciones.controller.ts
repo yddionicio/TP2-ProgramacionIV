@@ -6,6 +6,7 @@ import { perfilUpload } from '../common/multer.config';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
+import { ListarGuardadasDto } from './dto/listar-guardadas.dto';
 import { RankingDto } from './dto/ranking.dto';
 import { PublicacionesService } from './publicaciones.service';
 import { GuardadosService } from './guardados.service';
@@ -32,6 +33,12 @@ export class PublicacionesController {
   @Get('ranking')
   ranking(@Query() q: RankingDto) {
     return this.service.ranking(q);
+  }
+
+  // OJO: tiene que ir ANTES de @Get(':id'). Si no, Nest toma "guardadas" como si fuera un id.
+  @Get('guardadas') // 200
+  listarGuardadas(@Query() q: ListarGuardadasDto, @UsuarioActual() u: UsuarioToken) {
+    return this.service.listarGuardadas(u.sub, q.offset, q.limit);
   }
 
   @Get(':id')

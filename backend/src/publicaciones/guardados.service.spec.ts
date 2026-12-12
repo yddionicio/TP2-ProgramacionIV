@@ -1,9 +1,11 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
-import { GuardadosService } from './guardados.service';
+import { Types } from 'mongoose';
+import { AUTOR_RESERVA, GuardadosService } from './guardados.service';
 import { Publicacion } from './schemas/publicacion.schema';
 import { Guardado } from './schemas/guardado.schema';
+import { User } from '../users/schemas/user.schema';
 
 // Ids válidos de 24 caracteres hexadecimales (como los de MongoDB)
 const PUB_ID = '64b000000000000000000001';
@@ -18,12 +20,15 @@ describe('GuardadosService', () => {
     findByIdAndUpdate: jest.fn(),
     findOneAndUpdate: jest.fn(),
     findById: jest.fn(),
+    collection: { name: 'publicacions' },
   };
   const guardadoModel = {
     create: jest.fn(),
     deleteOne: jest.fn(),
     find: jest.fn(),
+    aggregate: jest.fn(),
   };
+  const userModel = { collection: { name: 'users' } };
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -32,6 +37,7 @@ describe('GuardadosService', () => {
         GuardadosService,
         { provide: getModelToken(Publicacion.name), useValue: pubModel },
         { provide: getModelToken(Guardado.name), useValue: guardadoModel },
+        { provide: getModelToken(User.name), useValue: userModel },
       ],
     }).compile();
     service = moduleRef.get(GuardadosService);
@@ -120,6 +126,96 @@ describe('GuardadosService', () => {
       const r = await service.cuales(USER_ID, []);
       expect(r.size).toBe(0);
       expect(guardadoModel.find).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listarDelUsuario', () => {
+    // Devuelve la etapa del pipeline que tiene la clave pedida (ej.: '$facet')
+    const etapa = (clave: string) => {
+      const pipeline = guardadoModel.aggregate.mock.calls[0][0] as Record<string, any>[];
+      return pipeline.find((e) => clave in e)?.[clave];
+    };
+
+    const item = {
+      _id: new Types.ObjectId(PUB_ID),
+      titulo: 'Huerta en el balcón',
+      mensaje: 'Cómo armarla con cajones',
+      autor: { _id: new Types.ObjectId(USER_ID), nombreUsuario: 'ana', imagenPerfil: 'a.png' },
+      activa: true,
+    };
+
+    it('devuelve items y total con la forma esperada', async () => {
+      guardadoModel.aggregate.mockResolvedValue([{ items: [item], total: [{ n: 7 }] }]);
+
+      const r = await service.listarDelUsuario(USER_ID, 0, 12);
+
+      expect(r).toEqual({ items: [item], total: 7 });
+    });
+
+    it('sin resultados (rama total vacía) devuelve items [] y total 0', async () => {
+      // Así responde $facet cuando no hay nada: $count no produce ningún documento
+      guardadoModel.aggregate.mockResolvedValue([{ items: [], total: [] }]);
+
+      const r = await service.listarDelUsuario(USER_ID, 0, 12);
+
+      expect(r).toEqual({ items: [], total: 0 });
+    });
+
+    it('pasa offset y limit a $skip y $limit dentro de la rama items', async () => {
+      guardadoModel.aggregate.mockResolvedValue([{ items: [], total: [] }]);
+
+      await service.listarDelUsuario(USER_ID, 24, 6);
+
+      const items = etapa('$facet').items as Record<string, any>[];
+      expect(items[0]).toEqual({ $skip: 24 });
+      expect(items[1]).toEqual({ $limit: 6 });
+      expect(etapa('$facet').total).toEqual([{ $count: 'n' }]);
+    });
+
+    it('el $match recibe el usuario como ObjectId, no como string', async () => {
+      guardadoModel.aggregate.mockResolvedValue([{ items: [], total: [] }]);
+
+      await service.listarDelUsuario(USER_ID, 0, 12);
+
+      const usuario = etapa('$match').usuario;
+      expect(usuario).toBeInstanceOf(Types.ObjectId);
+      expect(typeof usuario).not.toBe('string');
+      expect(usuario.toString()).toBe(USER_ID);
+    });
+
+    it('descarta las inactivas y ordena lo último guardado primero, antes del $facet', async () => {
+      guardadoModel.aggregate.mockResolvedValue([{ items: [], total: [] }]);
+
+      await service.listarDelUsuario(USER_ID, 0, 12);
+
+      const pipeline = guardadoModel.aggregate.mock.calls[0][0] as Record<string, any>[];
+      const posFacet = pipeline.findIndex((e) => '$facet' in e);
+      const posActiva = pipeline.findIndex((e) => e.$match?.['pub.activa'] === true);
+      expect(posActiva).toBeGreaterThan(-1);
+      expect(posActiva).toBeLessThan(posFacet); // se filtra ANTES de paginar
+      expect(etapa('$sort')).toEqual({ createdAt: -1, _id: -1 });
+      // Nombres de colección leídos de los modelos, no escritos a mano
+      expect(etapa('$lookup').from).toBe('publicacions');
+    });
+
+    it('si el autor no existe, usa el autor de reserva con $ifNull', async () => {
+      guardadoModel.aggregate.mockResolvedValue([{ items: [], total: [] }]);
+
+      await service.listarDelUsuario(USER_ID, 0, 12);
+
+      const items = etapa('$facet').items as Record<string, any>[];
+      const lookupAutor = items.find((e) => '$lookup' in e)!.$lookup;
+      expect(lookupAutor.from).toBe('users');
+
+      const merge = items.find((e) => '$replaceRoot' in e)!.$replaceRoot.newRoot.$mergeObjects;
+      expect(merge[1].autor).toEqual({
+        $ifNull: [{ $arrayElemAt: ['$autorDoc', 0] }, AUTOR_RESERVA],
+      });
+      expect(AUTOR_RESERVA).toEqual({
+        _id: null,
+        nombreUsuario: 'Usuario eliminado',
+        imagenPerfil: null,
+      });
     });
   });
 });

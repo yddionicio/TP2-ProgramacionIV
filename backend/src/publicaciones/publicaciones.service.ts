@@ -113,6 +113,31 @@ export class PublicacionesService {
     };
   }
 
+  // Pantalla "Guardados": las publicaciones que guardó el usuario actual
+  async listarGuardadas(usuarioId: string, offset: number, limit: number) {
+    const { items, total } = await this.guardados.listarDelUsuario(usuarioId, offset, limit);
+
+    // Los guardados ya los sabemos (todas lo están); solo falta resolver los me gusta
+    const { likeadas } = await this.estadoDelUsuario(
+      items.map((i) => i._id),
+      usuarioId,
+    );
+
+    return {
+      items: items.map((i) => ({
+        ...i,
+        categoria: i.categoria || 'idea',
+        comentariosCount: i.comentariosCount ?? 0,
+        guardadosCount: i.guardadosCount ?? 0,
+        meGusta: likeadas.has(i._id.toString()),
+        guardada: true,
+      })),
+      total,
+      offset,
+      limit,
+    };
+  }
+
   async obtenerPorId(id: string, usuarioId: string) {
     const pub = await this.pubModel
       .findOne({ _id: id, activa: true })
