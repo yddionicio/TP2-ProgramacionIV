@@ -7,11 +7,21 @@ import { Publicacion, PublicacionDocument } from './schemas/publicacion.schema';
 import { Like, LikeDocument } from './schemas/like.schema';
 import { User, UserDocument } from '../users/schemas/user.schema';
 import { GuardadosService } from './guardados.service';
+import { CompartidosService } from './compartidos.service';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
 import { RankingDto } from './dto/ranking.dto';
 
 const CAMPOS_AUTOR = 'nombreUsuario imagenPerfil'; // solo lo necesario: nunca correo ni contraseña
+
+// Lo mínimo que necesita completarItems de cada ítem
+type ItemListado = {
+  _id: Types.ObjectId;
+  categoria?: string;
+  comentariosCount?: number;
+  guardadosCount?: number;
+  compartidosCount?: number;
+};
 
 // Pesos de impacto para el cálculo del ranking.
 // Luego se sumarán comentario, guardado y compartido cuando existan esas funciones.
@@ -27,6 +37,7 @@ export class PublicacionesService {
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly cloudinary: CloudinaryService,
     private readonly guardados: GuardadosService,
+    private readonly compartidos: CompartidosService,
   ) {}
 
   // Para los ids de UNA página: cuáles likeó y cuáles guardó el usuario actual.
@@ -120,26 +131,56 @@ export class PublicacionesService {
     };
   }
 
+  // Completa los ítems de un listado del usuario (Guardados, Compartidos) con los valores
+  // por defecto (publicaciones viejas sin esos campos) y el estado del usuario actual.
+  private completarItems<T extends ItemListado>(
+    items: T[],
+    likeadas: Set<string>,
+    guardadas: Set<string>,
+  ) {
+    return items.map((i) => ({
+      ...i,
+      categoria: i.categoria || 'idea',
+      comentariosCount: i.comentariosCount ?? 0,
+      guardadosCount: i.guardadosCount ?? 0,
+      compartidosCount: i.compartidosCount ?? 0,
+      meGusta: likeadas.has(i._id.toString()),
+      guardada: guardadas.has(i._id.toString()),
+    }));
+  }
+
   // Pantalla "Guardados": las publicaciones que guardó el usuario actual
   async listarGuardadas(usuarioId: string, offset: number, limit: number) {
     const { items, total } = await this.guardados.listarDelUsuario(usuarioId, offset, limit);
 
-    // Los guardados ya los sabemos (todas lo están); solo falta resolver los me gusta
+    // Solo hace falta resolver los me gusta
     const { likeadas } = await this.estadoDelUsuario(
+      items.map((i) => i._id),
+      usuarioId,
+    );
+    // En esta pantalla TODAS están guardadas: el Set son los ids de la página
+    const todasGuardadas = new Set(items.map((i) => i._id.toString()));
+
+    return {
+      items: this.completarItems(items, likeadas, todasGuardadas),
+      total,
+      offset,
+      limit,
+    };
+  }
+
+  // Pantalla "Compartidos": lo que OTROS le compartieron al usuario actual
+  async listarCompartidas(usuarioId: string, offset: number, limit: number) {
+    const { items, total } = await this.compartidos.listarRecibidos(usuarioId, offset, limit);
+
+    // Acá sí hacen falta los dos: una publicación compartida puede estar guardada o no
+    const { likeadas, guardadas } = await this.estadoDelUsuario(
       items.map((i) => i._id),
       usuarioId,
     );
 
     return {
-      items: items.map((i) => ({
-        ...i,
-        categoria: i.categoria || 'idea',
-        comentariosCount: i.comentariosCount ?? 0,
-        guardadosCount: i.guardadosCount ?? 0,
-        compartidosCount: i.compartidosCount ?? 0,
-        meGusta: likeadas.has(i._id.toString()),
-        guardada: true,
-      })),
+      items: this.completarItems(items, likeadas, guardadas),
       total,
       offset,
       limit,

@@ -6,7 +6,7 @@ import { perfilUpload } from '../common/multer.config';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
-import { ListarGuardadasDto } from './dto/listar-guardadas.dto';
+import { PaginacionDto } from '../common/dto/paginacion.dto';
 import { RankingDto } from './dto/ranking.dto';
 import { PublicacionesService } from './publicaciones.service';
 import { GuardadosService } from './guardados.service';
@@ -38,10 +38,18 @@ export class PublicacionesController {
     return this.service.ranking(q);
   }
 
-  // OJO: tiene que ir ANTES de @Get(':id'). Si no, Nest toma "guardadas" como si fuera un id.
+  // OJO: estas dos tienen que ir ANTES de @Get(':id'). Si no, Nest toma "guardadas" o
+  // "compartidas" como si fueran un id.
   @Get('guardadas') // 200
-  listarGuardadas(@Query() q: ListarGuardadasDto, @UsuarioActual() u: UsuarioToken) {
+  listarGuardadas(@Query() q: PaginacionDto, @UsuarioActual() u: UsuarioToken) {
     return this.service.listarGuardadas(u.sub, q.offset, q.limit);
+  }
+
+  // Lo que OTROS le compartieron al usuario del token. No recibe ningún id de usuario:
+  // así nadie puede pedir lo que se le compartió a otra persona.
+  @Get('compartidas') // 200
+  listarCompartidas(@Query() q: PaginacionDto, @UsuarioActual() u: UsuarioToken) {
+    return this.service.listarCompartidas(u.sub, q.offset, q.limit);
   }
 
   @Get(':id')
