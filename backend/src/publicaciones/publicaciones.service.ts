@@ -1,4 +1,12 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleInit,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { CloudinaryService } from '../common/cloudinary/cloudinary.service';
@@ -11,6 +19,10 @@ import { CompartidosService } from './compartidos.service';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
 import { RankingDto } from './dto/ranking.dto';
+import { ORDENAMIENTOS } from './ordenamientos';
+
+// Contadores que se usan para ordenar y que las publicaciones viejas pueden no tener
+export const CONTADORES = ['likesCount', 'comentariosCount', 'guardadosCount', 'compartidosCount'] as const;
 
 const CAMPOS_AUTOR = 'nombreUsuario imagenPerfil'; // solo lo necesario: nunca correo ni contraseña
 
@@ -30,7 +42,9 @@ export const PESOS_IMPACTO = {
 };
 
 @Injectable()
-export class PublicacionesService {
+export class PublicacionesService implements OnModuleInit {
+  private readonly logger = new Logger(PublicacionesService.name);
+
   constructor(
     @InjectModel(Publicacion.name) private readonly pubModel: Model<PublicacionDocument>,
     @InjectModel(Like.name) private readonly likeModel: Model<LikeDocument>,
@@ -39,6 +53,32 @@ export class PublicacionesService {
     private readonly guardados: GuardadosService,
     private readonly compartidos: CompartidosService,
   ) {}
+
+  // Migración de contadores, al arrancar el backend.
+  // En Mongo un campo AUSENTE no es lo mismo que 0: al ordenar de mayor a menor, las
+  // publicaciones sin el campo quedan después de las que tienen 0. Las creadas antes de que
+  // existiera cada contador quedarían mal ubicadas. Acá se les pone 0 a las que no lo tienen.
+  // Es IDEMPOTENTE: si ya están todas completas, no modifica nada (se puede correr mil veces).
+  async onModuleInit() {
+    try {
+      const resultados = await Promise.all(
+        CONTADORES.map((campo) =>
+          this.pubModel.updateMany({ [campo]: { $exists: false } }, { $set: { [campo]: 0 } }),
+        ),
+      );
+      const detalle = CONTADORES.map((campo, i) => ({ campo, n: resultados[i].modifiedCount }))
+        .filter((r) => r.n > 0);
+      if (detalle.length > 0) {
+        // Una sola línea, y solo cuando hubo cambios
+        this.logger.log(
+          `Contadores completados con 0: ${detalle.map((r) => `${r.campo}=${r.n}`).join(', ')}`,
+        );
+      }
+    } catch (e: any) {
+      // Un problema acá no debe impedir que la app arranque: se avisa y se sigue
+      this.logger.warn(`No se pudieron completar los contadores: ${e?.message ?? e}`);
+    }
+  }
 
   // Para los ids de UNA página: cuáles likeó y cuáles guardó el usuario actual.
   // Dos consultas en paralelo (no una por publicación): evita el problema N+1.
@@ -100,11 +140,8 @@ export class PublicacionesService {
         filtro.categoria = q.categoria;
       }
     }
-    const sort: Record<string, 1 | -1> =
-      q.orden === 'likes' ? { likesCount: -1, createdAt: -1 } : { createdAt: -1 };
-
     const [items, total] = await Promise.all([
-      this.pubModel.find(filtro).sort(sort).skip(q.offset).limit(q.limit)
+      this.pubModel.find(filtro).sort(ORDENAMIENTOS[q.orden ?? 'fecha']).skip(q.offset).limit(q.limit)
         .populate('autor', CAMPOS_AUTOR).lean(),
       this.pubModel.countDocuments(filtro),
     ]);
