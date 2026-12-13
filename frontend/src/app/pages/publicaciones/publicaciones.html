@@ -31,8 +31,9 @@
     <mat-form-field appearance="outline">
       <mat-label>Ordenar por</mat-label>
       <mat-select [value]="orden()" (selectionChange)="cambiarOrden($event.value)">
-        <mat-option value="fecha">Más recientes</mat-option>
-        <mat-option value="likes">Más me gusta</mat-option>
+        @for (opcion of opcionesOrden; track opcion.valor) {
+          <mat-option [value]="opcion.valor">{{ opcion.etiqueta }}</mat-option>
+        }
       </mat-select>
     </mat-form-field>
   </div>

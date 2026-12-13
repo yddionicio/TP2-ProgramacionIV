@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import {
   EstadoGuardado,
+  OrdenPublicaciones,
   PaginaCompartidas,
   PaginaPublicaciones,
   Publicacion,
@@ -23,7 +24,7 @@ export class PublicacionesApi {
   private api = `${environment.apiUrl}/publicaciones`;
 
   listar(p: {
-    orden: 'fecha' | 'likes';
+    orden: OrdenPublicaciones;
     offset: number;
     limit: number;
     usuario?: string;

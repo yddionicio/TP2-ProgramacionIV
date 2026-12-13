@@ -10,7 +10,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { CrearPublicacion } from '../../components/crear-publicacion/crear-publicacion';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
-import { Publicacion } from '../../models/publicacion';
+import { OrdenPublicaciones, Publicacion } from '../../models/publicacion';
 import { FiltrarPublicacionesPipe } from '../../pipes/filtrar-publicaciones-pipe';
 import { PublicacionesApi } from '../../services/publicaciones-api';
 import { AccionesPublicacion } from '../../services/acciones-publicacion';
@@ -27,6 +27,20 @@ const DESAFIOS_SEMANALES = [
   'Un consejo práctico de bienestar y hábitos saludables',
   'Un proyecto solidario o colaborativo para ayudar a tu barrio',
 ];
+
+// Etiqueta de cada orden. Record<OrdenPublicaciones, string> OBLIGA a que estén todos:
+// si se agrega un orden al tipo y no se lo pone acá, el proyecto no compila.
+const ETIQUETAS_ORDEN: Record<OrdenPublicaciones, string> = {
+  fecha: 'Más recientes',
+  likes: 'Más me gusta',
+  guardados: 'Más guardadas',
+  compartidos: 'Más compartidas',
+};
+
+// Opciones del selector "Ordenar por", en el mismo orden en que aparecen arriba
+export const OPCIONES_ORDEN = (Object.keys(ETIQUETAS_ORDEN) as OrdenPublicaciones[]).map(
+  (valor) => ({ valor, etiqueta: ETIQUETAS_ORDEN[valor] }),
+);
 
 function obtenerDesafioSemanal(): string {
   const ahora = new Date();
@@ -63,7 +77,8 @@ export class Publicaciones implements OnInit {
   publicaciones = signal<Publicacion[]>([]);
   guardandoIds = signal<Set<string>>(new Set()); // tarjetas con una petición de guardar en curso
   total = signal(0);
-  orden = signal<'fecha' | 'likes'>('fecha');
+  orden = signal<OrdenPublicaciones>('fecha');
+  readonly opcionesOrden = OPCIONES_ORDEN; // para usarlas en el template
   categoriaFiltro = signal<string>('');
   busqueda = signal('');
   cargando = signal(false);
@@ -101,7 +116,7 @@ export class Publicaciones implements OnInit {
       });
   }
 
-  cambiarOrden(valor: 'fecha' | 'likes') {
+  cambiarOrden(valor: OrdenPublicaciones) {
     this.orden.set(valor);
     this.pageIndex = 0;
     this.cargar();

@@ -1,5 +1,9 @@
 export type CategoriaPublicacion = 'idea' | 'proyecto' | 'consejo' | 'solucion';
 
+// Órdenes del tablero. Tiene que coincidir con ORDENAMIENTOS del backend
+// (si se manda otro valor, el servidor responde 400).
+export type OrdenPublicaciones = 'fecha' | 'likes' | 'guardados' | 'compartidos';
+
 export interface Publicacion {
   _id: string;
   titulo: string;
