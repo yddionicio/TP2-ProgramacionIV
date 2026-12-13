@@ -1,7 +1,9 @@
+@use '../../../styles/tipografia' as tipo;
+
 .subtitulo {
-  margin: 0 0 12px;
-  color: #5f6368;
-  font-style: italic;
+  margin: 0 0 var(--plot-esp-md);
+  color: var(--plot-on-surface-variant);
+  @include tipo.title-md;
 }
 
 .campo {
@@ -9,39 +11,51 @@
 }
 
 .estado p {
-  margin: 4px 0 12px;
-  color: #5f6368;
+  margin: var(--plot-esp-xs) 0 var(--plot-esp-md);
+  color: var(--plot-on-surface-variant);
 }
 
 .texto-error {
-  color: #c5221f;
-  margin: 8px 0;
+  margin: var(--plot-esp-sm) 0;
+  color: var(--plot-error);
 }
 
 .lista {
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--plot-esp-xs);
+  max-height: 280px;
   margin: 0;
   padding: 0;
-  max-height: 280px;
   overflow-y: auto;
+  list-style: none;
 }
 
 // Cada resultado es un botón de verdad (se puede usar con teclado), con aspecto de fila
 .resultado {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--plot-esp-md);
+  box-sizing: border-box;
   width: 100%;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 8px;
+  min-height: 48px;
+  padding: var(--plot-esp-sm) var(--plot-esp-md);
+  border: 1px solid transparent;
+  border-radius: var(--plot-radio-campo);
   background: transparent;
-  font: inherit;
+  color: var(--plot-on-surface);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--plot-mov-estado);
+  @include tipo.label-lg;
+
+  &:hover {
+    background: var(--plot-surface-variant);
+    border-color: var(--plot-outline-variant);
+  }
 
   &:focus-visible {
-    outline: 2px solid #1a73e8;
+    outline: 2px solid var(--plot-primary);
     outline-offset: 2px;
   }
 
@@ -54,11 +68,9 @@
 .avatar {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
 }
 
 .enviando {
-  margin: 8px 0 0;
-  color: #5f6368;
+  margin: var(--plot-esp-sm) 0 0;
+  color: var(--plot-on-surface-variant);
 }

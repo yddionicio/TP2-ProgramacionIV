@@ -1,0 +1,300 @@
+// =====================================================================
+// Patrones visuales compartidos. Viven acá (globales) y no en cada
+// componente, para no repetirlos ni inflar el presupuesto de estilos
+// por componente de angular.json.
+// =====================================================================
+@use 'tipografia' as t;
+
+// ---- Contenedor de página: máx. 1360px, márgenes 32px (16px en celular)
+.contenedor {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--plot-ancho-max);
+  margin: 0 auto;
+  padding: var(--plot-esp-xl) var(--plot-margen-pagina) var(--plot-esp-seccion);
+}
+
+// ---- Íconos Material Symbols ----
+// Ancho y alto fijos de 1em con overflow oculto: si la fuente no carga,
+// no aparece el nombre del ícono escrito ("favorite", "bookmark"...).
+// Siempre van dentro de un elemento con aria-hidden="true".
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  font-size: 18px;
+  line-height: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  flex-shrink: 0;
+
+  &.relleno {
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+// ---- Etiqueta de categoría: píldora liviana, no parece un botón ----
+.etiqueta-categoria {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--plot-esp-xs) var(--plot-esp-md);
+  border-radius: var(--plot-radio-pildora);
+  background: var(--plot-surface);
+  border: 1px solid var(--plot-outline-variant);
+  color: var(--plot-on-surface);
+  white-space: nowrap;
+  @include t.label-md;
+
+  &.categoria-idea {
+    background: var(--plot-primary-container);
+    border-color: transparent;
+    color: var(--plot-on-primary-container);
+  }
+  &.categoria-proyecto {
+    background: var(--plot-tertiary-container);
+    border-color: transparent;
+    color: var(--plot-on-tertiary-container);
+  }
+  &.categoria-consejo {
+    background: var(--plot-surface-container);
+    border-color: transparent;
+    color: var(--plot-on-surface);
+  }
+  &.categoria-solucion {
+    background: var(--plot-secondary-container);
+    border-color: transparent;
+    color: var(--plot-on-secondary-container);
+  }
+}
+
+// ---- Avatar redondo (imagen o inicial) ----
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatar-inicial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--plot-primary);
+  color: var(--plot-on-primary);
+  flex-shrink: 0;
+  @include t.label-md;
+}
+
+// ---- Números y fechas relativas en mono tabular ----
+.mono {
+  @include t.mono-sm;
+}
+
+// Contador en píldora junto a un título ("4 publicaciones")
+.contador-pildora {
+  display: inline-block;
+  padding: var(--plot-esp-xs) var(--plot-esp-md);
+  border-radius: var(--plot-radio-pildora);
+  background: var(--plot-surface-container);
+  color: var(--plot-on-surface-variant);
+  @include t.mono-sm;
+}
+
+// ---- Estado vacío / cargando / error ----
+.mensaje-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--plot-esp-md);
+  margin: var(--plot-esp-xl) 0;
+  padding: var(--plot-esp-seccion) var(--plot-esp-lg);
+  border-radius: var(--plot-radio-tarjeta);
+  background: var(--plot-surface-container-low);
+  border: 1px solid var(--plot-outline-variant);
+  color: var(--plot-on-surface-variant);
+  text-align: center;
+  @include t.body-md;
+
+  p {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--plot-on-surface);
+    @include t.headline-md;
+  }
+
+  &.error {
+    background: var(--plot-error-container);
+    border-color: transparent;
+    color: var(--plot-on-error-container);
+  }
+}
+
+// ---- Franja "Te la compartió…" ----
+.franja-compartido {
+  display: flex;
+  align-items: center;
+  gap: var(--plot-esp-sm);
+  margin: 0;
+  padding: var(--plot-esp-sm) var(--plot-esp-lg);
+  background: var(--plot-surface-container-low);
+  border-bottom: 1px solid var(--plot-outline-variant);
+  color: var(--plot-on-surface-variant);
+  @include t.body-md;
+}
+
+// ---- Título de página ----
+.titulo-pagina {
+  margin: 0;
+  color: var(--plot-on-surface);
+  @include t.headline-lg;
+}
+
+// ---- Foco visible en todo lo interactivo propio ----
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--plot-primary);
+  outline-offset: 2px;
+}
+
+// ---- Botones de Material con ícono: ícono y texto en una sola fila ----
+.mat-mdc-button .mdc-button__label:has(> .material-symbols-outlined),
+.mat-mdc-unelevated-button .mdc-button__label:has(> .material-symbols-outlined),
+.mat-mdc-outlined-button .mdc-button__label:has(> .material-symbols-outlined) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--plot-esp-xs);
+  white-space: nowrap;
+}
+
+// ---- Texto solo para lectores de pantalla (no se ve, pero se lee) ----
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// ---- Control de archivo nativo, estilado (crear publicación, registro) ----
+.selector-archivo {
+  max-width: 100%;
+  color: var(--plot-on-surface-variant);
+  cursor: pointer;
+  @include t.body-md;
+
+  &::file-selector-button {
+    margin-right: var(--plot-esp-md);
+    padding: var(--plot-esp-sm) var(--plot-esp-lg);
+    min-height: 40px;
+    border: 1px solid var(--plot-outline-variant);
+    border-radius: var(--plot-radio-pildora);
+    background: var(--plot-surface);
+    color: var(--plot-primary);
+    font: 600 14px/18px var(--plot-font);
+    cursor: pointer;
+    transition: background-color var(--plot-mov-estado);
+  }
+
+  &:hover::file-selector-button {
+    background: var(--plot-primary-container);
+  }
+}
+
+// ---- Tarjeta de acceso (login, registro) ----
+.acceso-fondo {
+  box-sizing: border-box;
+  min-height: calc(100vh - 65px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--plot-esp-seccion) var(--plot-margen-pagina);
+  background: var(--plot-surface-variant);
+}
+
+.acceso-tarjeta.mat-mdc-card {
+  width: 100%;
+  padding: var(--plot-esp-seccion) var(--plot-esp-xl);
+  border: 1px solid var(--plot-outline-variant);
+  border-radius: var(--plot-radio-grande);
+
+  .mat-mdc-card-header {
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 var(--plot-esp-lg);
+    text-align: center;
+  }
+
+  .mat-mdc-card-title {
+    @include t.headline-lg;
+  }
+
+  .mat-mdc-card-subtitle {
+    margin-top: var(--plot-esp-xs);
+    color: var(--plot-on-surface-variant);
+    @include t.body-md;
+  }
+
+  .mat-mdc-card-content {
+    padding: 0;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--plot-esp-xs);
+  }
+
+  button[type='submit'] {
+    width: 100%;
+    height: 48px;
+    margin-top: var(--plot-esp-sm);
+  }
+
+  .mat-mdc-card-footer {
+    margin-top: var(--plot-esp-xl);
+    padding-top: var(--plot-esp-lg);
+    border-top: 1px solid var(--plot-outline-variant);
+    color: var(--plot-on-surface-variant);
+    text-align: center;
+    @include t.body-md;
+
+    a {
+      margin-left: var(--plot-esp-xs);
+      color: var(--plot-primary);
+      font-weight: 600;
+    }
+  }
+
+  @media (max-width: 599px) {
+    padding: var(--plot-esp-xl) var(--plot-esp-lg);
+  }
+}
+
+// ---- Grilla pareja (Guardados, Compartidos): filas alineadas y fotos de igual alto ----
+.grilla-pareja {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--plot-esp-xl);
+  align-items: start;
+
+  app-publicacion-card .imagen-tarjeta {
+    height: 240px;
+    max-height: none;
+  }
+}

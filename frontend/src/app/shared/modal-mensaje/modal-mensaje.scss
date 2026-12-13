@@ -1,0 +1,6 @@
+// El estilo general del diálogo (radio de 24px, colores, título) viene del
+// tema global (styles/_material.scss). Acá solo el ancho mínimo del texto.
+mat-dialog-content {
+  min-width: min(360px, 70vw);
+  line-height: 22px;
+}

@@ -1,69 +1,61 @@
-.tarjeta-grafico {
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 16px;
+@use '../../../../styles/tipografia' as t;
+
+.tarjeta-grafico.mat-mdc-card {
+  padding: var(--plot-esp-xl);
+  border: 1px solid var(--plot-outline-variant);
+  box-shadow: none;
+
+  @media (max-width: 599px) {
+    padding: var(--plot-esp-lg);
+  }
+}
+
+.header-grafico {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--plot-esp-lg);
+  width: 100%;
+  margin-bottom: var(--plot-esp-lg);
+
+  mat-card-title {
+    margin-bottom: var(--plot-esp-xs);
+    @include t.title-lg;
+  }
+}
+
+.total-badge {
+  color: var(--plot-on-surface-variant);
+
+  strong {
+    color: var(--plot-primary);
+    font-family: var(--plot-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.filtros-fecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--plot-esp-sm);
+
+  .input-fecha {
+    width: 150px;
+  }
+}
+
+.contenido-grafico {
+  position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid #e2e8f0;
+  justify-content: center;
+  min-height: 280px;
+}
 
-  .header-grafico {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 16px;
-
-    mat-card-title {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #1e293b;
-      margin-bottom: 4px;
-    }
-
-    .total-badge {
-      font-size: 0.85rem;
-      color: #64748b;
-
-      strong {
-        color: #2563eb;
-      }
-    }
-  }
-
-  .filtros-fecha {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    .input-fecha {
-      width: 140px;
-    }
-  }
-
-  .contenido-grafico {
-    position: relative;
-    min-height: 280px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    .canvas-wrapper {
-      position: relative;
-      height: 300px;
-      width: 100%;
-    }
-
-    .mensaje-estado {
-      text-align: center;
-      padding: 40px;
-      color: #64748b;
-      font-size: 0.95rem;
-
-      &.error {
-        color: #dc2626;
-      }
-    }
-  }
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 300px;
 }

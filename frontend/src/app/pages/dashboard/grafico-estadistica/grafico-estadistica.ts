@@ -103,29 +103,30 @@ export class GraficoEstadistica implements AfterViewInit, OnDestroy {
     const ctx = this.canvasRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
+    // Colores tomados de la paleta de PLOT (primary, tertiary, secondary y sus tonos)
     const coloresPaleta = [
-      '#3b82f6',
-      '#10b981',
-      '#f59e0b',
-      '#ef4444',
-      '#8b5cf6',
-      '#ec4899',
-      '#06b6d4',
-      '#84cc16',
-      '#14b8a6',
-      '#6366f1',
+      '#0a58ca',
+      '#0f766e',
+      '#dc2626',
+      '#93c5fd',
+      '#5eead4',
+      '#fca5a5',
+      '#1e3a8a',
+      '#115e59',
+      '#991b1b',
+      '#6b7280',
     ];
 
     const esDoughnut = this.tipo === 'doughnut';
     const bgColores = esDoughnut
       ? coloresPaleta.slice(0, valores.length)
       : this.tipo === 'line'
-        ? 'rgba(59, 130, 246, 0.2)'
-        : 'rgba(59, 130, 246, 0.7)';
+        ? 'rgba(10, 88, 202, 0.15)'
+        : 'rgba(10, 88, 202, 0.75)';
 
     const borderColores = esDoughnut
       ? '#ffffff'
-      : '#3b82f6';
+      : '#0a58ca';
 
     this.chart = new Chart(ctx, {
       type: this.tipo as ChartType,

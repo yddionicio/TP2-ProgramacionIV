@@ -1,6 +1,8 @@
 <section class="contenedor">
   <div class="banner-desafio">
-    <div class="desafio-icono">🎯</div>
+    <div class="desafio-icono" aria-hidden="true">
+      <span class="material-symbols-outlined">track_changes</span>
+    </div>
     <div class="desafio-info">
       <span class="desafio-etiqueta">Desafío de la semana</span>
       <p class="desafio-consigna">"{{ desafioSemanal() }}"</p>
@@ -9,8 +11,11 @@
   </div>
 
   <header class="cabecera">
-    <h2>Publicaciones</h2>
-    <button mat-flat-button (click)="nueva()">Nueva publicación</button>
+    <h2 class="titulo-pagina">Publicaciones</h2>
+    <button mat-flat-button (click)="nueva()">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      Nueva publicación
+    </button>
   </header>
 
   <div class="filtros-categoria">
@@ -24,11 +29,12 @@
   </div>
 
   <div class="controles">
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="buscador" subscriptSizing="dynamic">
+      <span matPrefix class="material-symbols-outlined icono-buscar" aria-hidden="true">search</span>
       <mat-label>Buscar en esta página</mat-label>
       <input matInput [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" placeholder="Filtrar por título o autor..." />
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="selector-orden" subscriptSizing="dynamic">
       <mat-label>Ordenar por</mat-label>
       <mat-select [value]="orden()" (selectionChange)="cambiarOrden($event.value)">
         @for (opcion of opcionesOrden; track opcion.valor) {

@@ -1,7 +1,7 @@
-<section class="contenedor">
+<section class="contenedor contenedor-ranking">
   <header class="cabecera-ranking">
     <div class="titulo-grupo">
-      <h2>Ranking de Impacto</h2>
+      <h2 class="titulo-pagina">Ranking de Impacto</h2>
       <p class="subtitulo">Descubrí las ideas, proyectos y soluciones que más inspiran a la comunidad PLOT.</p>
     </div>
 
@@ -32,23 +32,17 @@
           [class.pos-segundo]="item.posicion === 2"
           [class.pos-tercero]="item.posicion === 3"
         >
+          <!-- El puesto en un círculo; el primero, relleno con el color primario -->
           <div class="posicion-col">
-            <span class="medalla">
-              @if (item.posicion === 1) { 🥇 }
-              @else if (item.posicion === 2) { 🥈 }
-              @else if (item.posicion === 3) { 🥉 }
-              @else { #{{ item.posicion }} }
-            </span>
+            <span class="puesto"><span class="solo-lectores">Puesto </span>{{ item.posicion }}</span>
           </div>
 
           <div class="contenido-col">
             <div class="fila-superior">
               <h3 class="titulo">{{ item.publicacion.titulo | titlecase }}</h3>
-              <mat-chip-set class="chip-set">
-                <mat-chip class="chip-categoria chip-{{ item.publicacion.categoria }}">
-                  {{ item.publicacion.categoria | titlecase }}
-                </mat-chip>
-              </mat-chip-set>
+              <span class="etiqueta-categoria categoria-{{ item.publicacion.categoria }}">
+                {{ item.publicacion.categoria | titlecase }}
+              </span>
             </div>
 
             <p class="mensaje">{{ item.publicacion.mensaje | truncar: 140 }}</p>
@@ -58,8 +52,8 @@
                 <img class="avatar" [src]="item.publicacion.autor.imagenPerfil" alt="" />
               }
               <span class="autor-nombre">{{ item.publicacion.autor.nombreUsuario }}</span>
-              <span class="separador">·</span>
-              <span class="fecha">{{ item.publicacion.createdAt | tiempoRelativo }}</span>
+              <span class="separador" aria-hidden="true">·</span>
+              <span class="fecha mono">{{ item.publicacion.createdAt | tiempoRelativo }}</span>
             </div>
           </div>
 

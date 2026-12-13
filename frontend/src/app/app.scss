@@ -1,23 +1,121 @@
-.spacer { flex: 1; }
+@use '@angular/material' as mat;
+@use '../styles/tipografia' as tipo;
+
+:host {
+  display: block;
+}
+
+// Barra superior: pegajosa, blanca, con borde inferior de 1px.
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--plot-outline-variant);
+
+  &.mat-toolbar-single-row {
+    padding: 0;
+  }
+
+  // Los enlaces del menú usan el color "on-surface-variant" en vez del primario.
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--plot-on-surface-variant),
+      text-horizontal-padding: 12px,
+    )
+  );
+}
+
+.barra-interna {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--plot-esp-lg);
+  width: 100%;
+  max-width: var(--plot-ancho-max);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--plot-margen-pagina);
+}
 
 .marca {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: var(--plot-esp-sm);
+  flex-shrink: 0;
+}
+
+.logo-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--plot-radio-campo);
+  background: var(--plot-primary);
+  color: var(--plot-on-primary);
 }
 
 .logo {
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: 1px;
+  @include tipo.headline-md;
+  color: var(--plot-on-surface);
 }
 
 .lema {
-  font-size: 13px;
-  opacity: 0.85;
-  font-weight: 400;
+  margin-left: var(--plot-esp-xs);
+  color: var(--plot-on-surface-variant);
+  @include tipo.body-md;
 
-  @media (max-width: 680px) {
+  @media (max-width: 899px) {
+    display: none;
+  }
+}
+
+// En pantallas chicas el menú se desliza de costado, sin mover la página.
+.navegacion {
+  display: flex;
+  align-items: center;
+  gap: var(--plot-esp-xs);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden; // sin esto aparece una barrita de scroll vertical
+  scrollbar-width: thin;
+}
+
+.enlace {
+  flex-shrink: 0;
+  @include tipo.label-lg;
+  transition:
+    background-color var(--plot-mov-estado),
+    color var(--plot-mov-estado);
+
+  &:hover {
+    color: var(--plot-on-surface);
+    background-color: var(--plot-surface-container);
+  }
+
+  // Página actual: píldora en primary-container (routerLinkActive).
+  &.activo {
+    background-color: var(--plot-primary-container);
+    color: var(--plot-on-primary-container);
+  }
+}
+
+.enlace-usuario {
+  background-color: var(--plot-surface-container);
+  color: var(--plot-on-surface);
+
+  .avatar-inicial {
+    margin-right: var(--plot-esp-xs);
+  }
+}
+
+.enlace-salir:hover {
+  color: var(--plot-secondary);
+}
+
+@media (max-width: 599px) {
+  .logo-icono {
     display: none;
   }
 }

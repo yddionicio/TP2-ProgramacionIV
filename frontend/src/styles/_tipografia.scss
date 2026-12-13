@@ -1,0 +1,13 @@
+// Escala tipográfica de PLOT como mixins. Este archivo NO genera CSS por sí
+// solo: se puede importar desde cualquier componente sin inflar su peso.
+// Uso: @use '../../../styles/tipografia' as tipo;  @include tipo.title-md;
+
+@mixin headline-lg { font: 700 28px/34px var(--plot-font); letter-spacing: -0.4px; }
+@mixin headline-md { font: 700 20px/26px var(--plot-font); letter-spacing: -0.2px; }
+@mixin title-lg { font: 600 18px/24px var(--plot-font); }
+@mixin title-md { font: 600 16px/22px var(--plot-font); }
+@mixin body-lg { font: 400 16px/24px var(--plot-font); }
+@mixin body-md { font: 400 14px/20px var(--plot-font); }
+@mixin label-lg { font: 600 14px/18px var(--plot-font); }
+@mixin label-md { font: 600 12px/16px var(--plot-font); letter-spacing: 0.2px; }
+@mixin mono-sm { font: 500 12px/16px var(--plot-font-mono); font-variant-numeric: tabular-nums; }

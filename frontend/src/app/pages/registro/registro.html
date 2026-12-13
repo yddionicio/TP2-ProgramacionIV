@@ -1,5 +1,5 @@
-<div class="auth-wrapper">
-  <mat-card class="auth-card">
+<div class="acceso-fondo">
+  <mat-card class="acceso-tarjeta">
     <mat-card-header>
       <mat-card-title>Crear cuenta</mat-card-title>
       <mat-card-subtitle>PLOT · Inspirate. Creá. Compartí.</mat-card-subtitle>
@@ -82,7 +82,7 @@
 
         <label class="archivo">
           Imagen de perfil
-          <input type="file" accept="image/*" (change)="onFile($event)" />
+          <input class="selector-archivo" type="file" accept="image/*" (change)="onFile($event)" />
         </label>
 
         <button mat-flat-button type="submit" [disabled]="enviando">

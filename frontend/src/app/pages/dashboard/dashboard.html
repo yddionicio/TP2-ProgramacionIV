@@ -1,7 +1,7 @@
-<div class="dashboard-layout">
+<div class="dashboard-layout contenedor">
   <div class="dashboard-header">
     <div class="dashboard-title-box">
-      <h1>Panel de Administración</h1>
+      <h1 class="titulo-pagina">Panel de Administración</h1>
       <p>Gestión de usuarios y métricas de la plataforma PLOT</p>
     </div>
 
@@ -10,6 +10,7 @@
         mat-button
         routerLink="usuarios"
         routerLinkActive="tab-activa"
+        ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: false }"
       >
         Usuarios
@@ -18,6 +19,7 @@
         mat-button
         routerLink="estadisticas"
         routerLinkActive="tab-activa"
+        ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: false }"
       >
         Estadísticas

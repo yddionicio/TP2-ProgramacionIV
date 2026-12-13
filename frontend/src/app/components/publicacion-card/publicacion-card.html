@@ -1,68 +1,75 @@
-<mat-card class="tarjeta" appResaltar colorResaltado="#f8fafc">
+<mat-card class="tarjeta" [class.solo-texto]="!publicacion.imagenUrl" appResaltar colorResaltado="#f8fafc">
   <!-- Solo en la pantalla Compartidos: quién(es) te la compartieron. Sin el input, no se dibuja nada. -->
   @if (compartidoPor?.length) {
     @let ultimo = compartidoPor![0];
     @let cantidad = cantidadCompartidores;
-    <p class="compartido-por">
+    <p class="franja-compartido">
       <img class="avatar" [src]="ultimo.usuario.imagenPerfil" alt="" appImagenFallback />
-      <span>
+      <span class="franja-texto">
         @if (cantidad === 1) {
-          Te la compartió &#64;{{ ultimo.usuario.nombreUsuario }}
+          Te la compartió <strong>&#64;{{ ultimo.usuario.nombreUsuario }}</strong>
         } @else if (cantidad === 2) {
-          Te la compartieron &#64;{{ ultimo.usuario.nombreUsuario }} y &#64;{{ compartidoPor![1].usuario.nombreUsuario }}
+          Te la compartieron <strong>&#64;{{ ultimo.usuario.nombreUsuario }}</strong> y <strong>&#64;{{ compartidoPor![1].usuario.nombreUsuario }}</strong>
         } @else {
-          Te la compartieron &#64;{{ ultimo.usuario.nombreUsuario }}, &#64;{{ compartidoPor![1].usuario.nombreUsuario }} y {{ cantidad - 2 }} más
+          Te la compartieron <strong>&#64;{{ ultimo.usuario.nombreUsuario }}</strong>, <strong>&#64;{{ compartidoPor![1].usuario.nombreUsuario }}</strong> y {{ cantidad - 2 }} más
         }
-        · <span [title]="ultimo.fecha | date: 'dd/MM/yyyy HH:mm'">{{ ultimo.fecha | tiempoRelativo }}</span>
+        · <span class="mono" [title]="ultimo.fecha | date: 'dd/MM/yyyy HH:mm'">{{ ultimo.fecha | tiempoRelativo }}</span>
       </span>
     </p>
   }
   @if (publicacion.imagenUrl) {
     <a [routerLink]="['/publicaciones', publicacion._id]" class="enlace-img">
-      <img mat-card-image [src]="publicacion.imagenUrl" [alt]="publicacion.titulo" loading="lazy" appImagenFallback />
+      <img class="imagen-tarjeta" [src]="publicacion.imagenUrl" [alt]="publicacion.titulo" loading="lazy" appImagenFallback />
     </a>
   }
-  <mat-card-content>
+  <mat-card-content class="contenido">
     <div class="tarjeta-encabezado">
-      <h3>
+      <h3 class="titulo">
         <a [routerLink]="['/publicaciones', publicacion._id]" class="enlace-titulo">
           {{ publicacion.titulo | titlecase }}
         </a>
       </h3>
       @if (publicacion.categoria) {
-        <mat-chip-set class="chip-set">
-          <mat-chip class="chip-categoria chip-{{ publicacion.categoria }}">{{ publicacion.categoria | titlecase }}</mat-chip>
-        </mat-chip-set>
+        <span class="etiqueta-categoria categoria-{{ publicacion.categoria }}">{{ publicacion.categoria | titlecase }}</span>
       }
     </div>
-    <p>{{ publicacion.mensaje | truncar: 140 }}</p>
+    <p class="mensaje">{{ publicacion.mensaje | truncar: 140 }}</p>
     <small class="autor" [title]="publicacion.createdAt | date: 'dd/MM/yyyy HH:mm'">
       <img class="avatar" [src]="publicacion.autor.imagenPerfil" alt="" appImagenFallback />
-      {{ publicacion.autor.nombreUsuario }} · {{ publicacion.createdAt | tiempoRelativo }}
+      <span class="autor-nombre">{{ publicacion.autor.nombreUsuario }}</span>
+      <span aria-hidden="true">·</span>
+      <span class="mono">{{ publicacion.createdAt | tiempoRelativo }}</span>
     </small>
   </mat-card-content>
-  <mat-card-actions (click)="$event.stopPropagation()">
-    <button mat-button (click)="alternarMeGusta.emit(publicacion)" [attr.aria-pressed]="publicacion.meGusta">
-      {{ publicacion.meGusta ? '♥' : '♡' }} {{ publicacion.likesCount }}
+  <mat-card-actions class="acciones" (click)="$event.stopPropagation()">
+    <button mat-button class="accion accion-like" [class.activo]="publicacion.meGusta" (click)="alternarMeGusta.emit(publicacion)" [attr.aria-pressed]="publicacion.meGusta">
+      <span class="material-symbols-outlined" [class.relleno]="publicacion.meGusta" aria-hidden="true">favorite</span>
+      <span class="solo-lectores">Me gusta:</span>
+      <span class="mono">{{ publicacion.likesCount }}</span>
     </button>
-    <a mat-button [routerLink]="['/publicaciones', publicacion._id]" class="boton-comentarios">
-      💬 {{ publicacion.comentariosCount ?? 0 }}
+    <a mat-button [routerLink]="['/publicaciones', publicacion._id]" class="accion boton-comentarios">
+      <span class="material-symbols-outlined" aria-hidden="true">chat_bubble</span>
+      <span class="solo-lectores">Comentarios:</span>
+      <span class="mono">{{ publicacion.comentariosCount ?? 0 }}</span>
     </a>
     <button
       mat-button
       type="button"
-      class="boton-guardar"
+      class="accion boton-guardar"
       [class.activo]="publicacion.guardada"
       (click)="alternarGuardado.emit(publicacion)"
       [disabled]="guardando"
       [attr.aria-pressed]="publicacion.guardada"
     >
-      <span aria-hidden="true">{{ publicacion.guardada ? '✓' : '🔖' }}</span>
+      <span class="material-symbols-outlined" [class.relleno]="publicacion.guardada" aria-hidden="true">bookmark</span>
       {{ publicacion.guardada ? 'Guardada' : 'Guardar' }}
     </button>
     <span class="espaciador"></span>
     @if (puedeEliminar) {
-      <button mat-button color="warn" (click)="eliminar.emit(publicacion)">Eliminar</button>
+      <button mat-button color="warn" class="accion boton-eliminar" (click)="eliminar.emit(publicacion)">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        <span class="texto-eliminar">Eliminar</span>
+      </button>
     }
   </mat-card-actions>
 </mat-card>

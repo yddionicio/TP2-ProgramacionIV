@@ -3,7 +3,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
 import { Compartidor, Publicacion } from '../../models/publicacion';
 import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo-pipe';
 import { TruncarPipe } from '../../pipes/truncar-pipe';
@@ -16,7 +15,6 @@ import { ResaltarDirective } from '../../directives/resaltar.directive';
     RouterLink,
     MatCardModule,
     MatButtonModule,
-    MatChipsModule,
     DatePipe,
     TitleCasePipe,
     TiempoRelativoPipe,

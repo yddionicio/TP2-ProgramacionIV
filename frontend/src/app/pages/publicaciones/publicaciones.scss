@@ -1,55 +1,139 @@
-.contenedor { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+@use '@angular/material' as mat;
+@use '../../../styles/tipografia' as tipo;
 
+// El ancho y los márgenes de .contenedor vienen de los estilos globales.
+
+// ---- Banner del desafío de la semana ----
 .banner-desafio {
   display: flex;
   align-items: center;
-  gap: 16px;
-  background: linear-gradient(135deg, #e8f0fe 0%, #f3e8fd 100%);
-  border: 1px solid #d2e3fc;
-  border-radius: 16px;
-  padding: 16px 20px;
-  margin-bottom: 24px;
+  gap: var(--plot-esp-lg);
+  margin-bottom: var(--plot-esp-xl);
+  padding: var(--plot-esp-lg) var(--plot-esp-xl);
+  border: 1px solid var(--plot-outline-variant);
+  border-radius: var(--plot-radio-tarjeta);
+  background: var(--plot-surface-container-low);
+
+  @media (max-width: 599px) {
+    flex-wrap: wrap;
+    padding: var(--plot-esp-lg);
+  }
 }
 
 .desafio-icono {
-  font-size: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--plot-outline-variant);
+  border-radius: 50%;
+  background: var(--plot-surface);
+  color: var(--plot-primary);
+
+  .material-symbols-outlined {
+    font-size: 22px;
+  }
 }
 
 .desafio-info {
   flex: 1;
+  min-width: 0;
 
   .desafio-etiqueta {
     display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
+    margin-bottom: var(--plot-esp-xs);
+    color: var(--plot-primary);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #1a73e8;
-    margin-bottom: 4px;
+    @include tipo.label-md;
+    letter-spacing: 0.8px;
   }
 
   .desafio-consigna {
     margin: 0;
-    font-size: 16px;
-    font-weight: 500;
-    color: #202124;
+    color: var(--plot-on-surface);
+    text-wrap: balance;
+    @include tipo.title-md;
   }
 }
 
 .desafio-accion {
   white-space: nowrap;
+  background: var(--plot-surface);
+
+  @media (max-width: 599px) {
+    width: 100%;
+  }
 }
 
-.cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+// ---- Título + botón principal ----
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--plot-esp-md);
+  margin-bottom: var(--plot-esp-lg);
+
+  button {
+    height: 44px;
+  }
+}
 
 .filtros-categoria {
-  margin-bottom: 20px;
+  margin-bottom: var(--plot-esp-lg);
 }
 
-.controles { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-.grilla { columns: 4 260px; column-gap: 16px; }
-app-publicacion-card { display: block; break-inside: avoid; margin-bottom: 16px; }
+// ---- Buscador (píldora) y orden, en una fila ----
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--plot-esp-md);
+  margin-bottom: var(--plot-esp-xl);
+}
 
+.buscador {
+  width: 320px;
+  max-width: 100%;
+  // Píldora con radio = mitad del alto (56px / 2). No usar 9999px: Material
+  // dibuja el tramo izquierdo del borde con el ancho del radio y lo estira.
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 28px,
+    )
+  );
+
+  .icono-buscar {
+    padding: 0 var(--plot-esp-xs) 0 var(--plot-esp-md);
+    color: var(--plot-on-surface-variant);
+  }
+
+  @media (max-width: 599px) {
+    width: 100%;
+  }
+}
+
+.selector-orden {
+  width: 220px;
+
+  @media (max-width: 599px) {
+    width: 100%;
+  }
+}
+
+// ---- Grilla tipo "masonry" (columnas) ----
+.grilla {
+  columns: 4 260px;
+  column-gap: var(--plot-esp-xl);
+}
+
+app-publicacion-card {
+  break-inside: avoid;
+  margin-bottom: var(--plot-esp-xl);
+}
+
+mat-paginator {
+  margin-top: var(--plot-esp-sm);
+}

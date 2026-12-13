@@ -81,7 +81,7 @@
     <div class="campo-archivo">
       <label class="etiqueta-archivo">
         <span>Foto de perfil (opcional, máx. 10 MB):</span>
-        <input type="file" accept="image/*" (change)="onFile($event)" />
+        <input class="selector-archivo" type="file" accept="image/*" (change)="onFile($event)" />
       </label>
       @if (archivo) {
         <div class="archivo-info">

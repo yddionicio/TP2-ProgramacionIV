@@ -1,56 +1,64 @@
+@use '../../../styles/tipografia' as tipo;
+
 .pantalla-cargando {
-  min-height: calc(100vh - 64px);
+  box-sizing: border-box;
+  min-height: calc(100vh - 65px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px 16px;
+  padding: var(--plot-esp-seccion) var(--plot-margen-pagina);
+  background: var(--plot-surface-variant);
   text-align: center;
 }
 
 .logo {
-  font-size: 42px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: #1a73e8;
-  margin-bottom: 4px;
+  margin-bottom: var(--plot-esp-xs);
+  color: var(--plot-primary);
+  font: 700 42px/48px var(--plot-font);
+  letter-spacing: -0.5px;
 }
 
 .lema {
-  font-size: 16px;
-  color: #5f6368;
-  margin: 0 0 32px 0;
+  margin: 0 0 var(--plot-esp-seccion);
+  color: var(--plot-on-surface-variant);
+  @include tipo.body-lg;
 }
 
 .spinner-bloque {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: var(--plot-esp-lg);
   min-height: 80px;
 }
 
 .texto-demora {
-  color: #70757a;
-  font-size: 14px;
   margin: 0;
-  animation: fadeIn 0.4s ease;
+  max-width: 40ch;
+  color: var(--plot-on-surface-variant);
+  animation: aparecer var(--plot-mov-superficie);
+  @include tipo.body-md;
 }
 
+// Error con el mismo estilo que los demás estados de error de la app.
 .error-bloque {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: var(--plot-esp-lg);
+  padding: var(--plot-esp-xl);
+  border-radius: var(--plot-radio-tarjeta);
+  background: var(--plot-error-container);
 
   .error-mensaje {
-    color: #c5221f;
-    font-size: 15px;
     margin: 0;
+    color: var(--plot-on-error-container);
+    @include tipo.body-md;
   }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

@@ -1,59 +1,89 @@
-.crear-usuario-dialog {
+@use '../../../../styles/tipografia' as t;
+
+// Mismo estilo que el diálogo "Nueva publicación"; el marco (radio de 24px,
+// título) viene del tema global. Antes este archivo usaba clases que no
+// existían en el HTML: ahora apunta a las clases reales.
+.formulario {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-width: 480px;
-  max-width: 600px;
-  padding: 8px 0;
+  gap: var(--plot-esp-xs);
+  min-width: min(480px, 76vw);
+  padding-top: var(--plot-esp-sm);
+}
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+// Dos campos lado a lado; en celular, uno debajo del otro.
+.fila {
+  display: flex;
+  gap: var(--plot-esp-md);
+
+  mat-form-field {
+    flex: 1;
+    min-width: 0;
   }
 
-  .full-width {
-    width: 100%;
-  }
-
-  .perfil-radio-group {
-    display: flex;
+  @media (max-width: 599px) {
     flex-direction: column;
-    gap: 8px;
-    padding: 8px 0;
-
-    .label-radio {
-      font-weight: 500;
-      color: #333;
-    }
-
-    mat-radio-group {
-      display: flex;
-      gap: 24px;
-    }
+    gap: var(--plot-esp-xs);
   }
+}
 
-  .archivo-section {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.grupo-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--plot-esp-sm);
+  margin-bottom: var(--plot-esp-md);
+}
 
-    .archivo-label {
-      font-size: 0.85rem;
-      color: #555;
-    }
+.etiqueta-radio {
+  color: var(--plot-on-surface);
+  @include t.label-lg;
+}
 
-    .archivo-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: #1b5e20;
-    }
+.radio-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--plot-esp-xl);
+}
 
-    .error-archivo {
-      color: #d32f2f;
-      font-size: 0.85rem;
-    }
+.campo-archivo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--plot-esp-sm);
+}
+
+.etiqueta-archivo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--plot-esp-sm);
+  padding: var(--plot-esp-lg);
+  border: 1px dashed var(--plot-outline-variant);
+  border-radius: var(--plot-radio-tarjeta);
+  background: var(--plot-surface-variant);
+  color: var(--plot-on-surface);
+  cursor: pointer;
+  @include t.label-md;
+
+  &:focus-within {
+    outline: 2px solid var(--plot-primary);
+    outline-offset: 2px;
   }
+}
+
+.archivo-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--plot-esp-sm);
+  padding: var(--plot-esp-sm) var(--plot-esp-md);
+  border-radius: var(--plot-radio-campo);
+  background: var(--plot-tertiary-container);
+  color: var(--plot-on-tertiary-container);
+  word-break: break-word;
+}
+
+.error-texto {
+  margin: 0;
+  color: var(--plot-error);
+  @include t.label-md;
 }

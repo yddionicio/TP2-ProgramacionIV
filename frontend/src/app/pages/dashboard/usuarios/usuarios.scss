@@ -1,87 +1,87 @@
+@use '../../../../styles/tipografia' as t;
+
 .usuarios-contenedor {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--plot-esp-lg);
+}
 
-  .encabezado {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--plot-esp-md);
 
-    h2 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #1e293b;
-    }
-
-    .subtitulo {
-      margin: 4px 0 0;
-      color: #64748b;
-      font-size: 0.9rem;
-    }
+  h2 {
+    margin: 0;
+    @include t.headline-md;
   }
 
-  .tabla-wrapper {
-    background: #fff;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid #e2e8f0;
-
-    .mat-table-usuarios {
-      width: 100%;
-
-      th {
-        font-weight: 600;
-        color: #475569;
-        background: #f8fafc;
-      }
-
-      td {
-        padding: 12px 16px;
-      }
-    }
-
-    .avatar-tabla {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .badge-rol {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: #e2e8f0;
-      color: #334155;
-
-      &.admin {
-        background: #fee2e2;
-        color: #b91c1c;
-      }
-    }
-
-    mat-chip.deshabilitado {
-      opacity: 0.6;
-      text-decoration: line-through;
-    }
-
-    .texto-propio {
-      font-size: 0.85rem;
-      color: #64748b;
-      font-style: italic;
-    }
-
-    .sin-datos {
-      padding: 32px;
-      text-align: center;
-      color: #64748b;
-    }
+  .subtitulo {
+    margin: var(--plot-esp-xs) 0 0;
+    color: var(--plot-on-surface-variant);
   }
+}
+
+// La tabla se desliza de costado en pantallas chicas (sin mover la página).
+.tabla-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--plot-outline-variant);
+  border-radius: var(--plot-radio-tarjeta);
+  background: var(--plot-surface);
+  box-shadow: none;
+}
+
+.mat-table-usuarios {
+  width: 100%;
+  min-width: 720px;
+
+  th {
+    background: var(--plot-surface-variant);
+    color: var(--plot-on-surface-variant);
+    @include t.label-md;
+  }
+
+  td {
+    padding: var(--plot-esp-md) var(--plot-esp-lg);
+  }
+}
+
+.avatar-tabla {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.badge-rol {
+  display: inline-block;
+  padding: var(--plot-esp-xs) var(--plot-esp-md);
+  border-radius: var(--plot-radio-pildora);
+  background: var(--plot-surface-container);
+  color: var(--plot-on-surface);
+  @include t.label-md;
+
+  &.admin {
+    background: var(--plot-secondary-container);
+    color: var(--plot-on-secondary-container);
+  }
+}
+
+mat-chip.deshabilitado {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.texto-propio {
+  color: var(--plot-on-surface-variant);
+  font-style: italic;
+}
+
+.sin-datos {
+  padding: var(--plot-esp-seccion);
+  color: var(--plot-on-surface-variant);
+  text-align: center;
 }

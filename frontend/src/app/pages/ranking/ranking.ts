@@ -3,7 +3,6 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
 import { RankingItem } from '../../models/publicacion';
 import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo-pipe';
@@ -20,7 +19,6 @@ import { ModalMensaje } from '../../shared/modal-mensaje/modal-mensaje';
     TruncarPipe,
     MatButtonToggleModule,
     MatCardModule,
-    MatChipsModule,
   ],
   templateUrl: './ranking.html',
   styleUrl: './ranking.scss',

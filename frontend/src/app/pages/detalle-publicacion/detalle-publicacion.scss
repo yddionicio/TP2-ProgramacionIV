@@ -1,257 +1,220 @@
-.contenedor {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 24px 16px;
+@use '../../../styles/tipografia' as t;
+
+// Contenedor, etiqueta de categoría, avatar, .mono y estados vienen de los estilos globales.
+.contenedor-detalle {
+  max-width: 1200px;
 }
 
 .acciones-superiores {
-  margin-bottom: 16px;
+  margin-bottom: var(--plot-esp-lg);
 }
 
 .boton-volver {
-  color: #5f6368;
-  font-weight: 500;
+  color: var(--plot-primary);
 }
 
+// Tarjeta del detalle: una columna en celular; dos (imagen | contenido) en pantallas anchas.
 .detalle-card {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #dadce0;
+  display: grid;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  margin-bottom: 32px;
-}
+  border: 1px solid var(--plot-outline-variant);
+  border-radius: var(--plot-radio-grande);
+  background: var(--plot-surface);
 
-.imagen-contenedor {
-  width: 100%;
-  max-height: 480px;
-  overflow: hidden;
-  background: #f1f3f4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  &:not(.con-imagen) {
+    max-width: 820px;
+    margin: 0 auto;
+  }
 
-  .imagen-destacada {
-    width: 100%;
-    height: 100%;
-    max-height: 480px;
-    object-fit: cover;
+  @media (min-width: 1024px) {
+    &.con-imagen {
+      grid-template-columns: 7fr 5fr;
+    }
   }
 }
 
-.cuerpo-detalle {
-  padding: 24px;
+.imagen-contenedor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--plot-surface-container);
+
+  .imagen-destacada {
+    display: block;
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+  }
+
+  // En dos columnas la imagen acompaña mientras se leen los comentarios.
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 65px;
+    align-self: start;
+    min-height: 480px;
+
+    .imagen-destacada {
+      max-height: calc(100vh - 65px);
+    }
+  }
 }
 
-.cabecera-info {
-  margin-bottom: 16px;
+.columna-contenido {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cuerpo-detalle,
+.seccion-comentarios {
+  padding: var(--plot-esp-xl);
 }
 
 .titulo-fila {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
+  gap: var(--plot-esp-md);
+  margin-bottom: var(--plot-esp-md);
+}
 
-  .titulo {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 700;
-    color: #202124;
-    line-height: 1.3;
-
-    &.destacado {
-      font-size: 28px;
-    }
-  }
+.titulo {
+  margin: 0;
+  overflow-wrap: anywhere;
+  @include t.headline-lg;
 }
 
 .autor-info {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #5f6368;
+  flex-wrap: wrap;
+  gap: var(--plot-esp-sm);
+  padding: var(--plot-esp-md) 0;
+  border-block: 1px solid var(--plot-outline-variant);
+  color: var(--plot-on-surface-variant);
 
   .avatar {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    object-fit: cover;
+    width: 32px;
+    height: 32px;
   }
 
   .autor-nombre {
-    font-weight: 600;
-    color: #3c4043;
+    color: var(--plot-on-surface);
+    @include t.title-md;
   }
 }
 
 .mensaje {
-  font-size: 16px;
-  line-height: 1.6;
-  color: #3c4043;
-  margin: 0 0 24px 0;
+  margin: var(--plot-esp-lg) 0;
+  color: var(--plot-on-surface-variant);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  @include t.body-lg;
 
   &.mensaje-grande {
-    font-size: 18px;
-    line-height: 1.6;
+    @include t.title-lg;
+    font-weight: 400;
   }
 }
 
 .acciones-publicacion {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #f1f3f4;
+  gap: var(--plot-esp-sm);
 
-  .boton-like,
-  .boton-guardar,
-  .boton-compartir {
-    font-weight: 500;
+  .activo {
+    background: var(--plot-secondary-container);
+    color: var(--plot-on-secondary-container);
   }
 
-  // El estado se lee por el texto y el ícono; el color solo acompaña
-  .boton-guardar.activo {
-    background-color: #eef2ff;
+  .boton-guardar {
+    color: var(--plot-secondary);
   }
 
   .contador-comentarios {
-    font-size: 14px;
-    color: #5f6368;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--plot-esp-xs);
+    color: var(--plot-on-surface-variant);
   }
 
   .espaciador {
     flex: 1;
   }
+
+  .boton-eliminar {
+    color: var(--plot-error);
+  }
 }
 
-// Chips de categoría
-.chip-categoria {
-  font-size: 12px;
-  min-height: 26px;
-  padding: 0 10px;
-  text-transform: capitalize;
-}
-.chip-idea {
-  --mdc-chip-elevated-container-color: #e8f0fe;
-  --mdc-chip-label-text-color: #1967d2;
-}
-.chip-proyecto {
-  --mdc-chip-elevated-container-color: #e6f4ea;
-  --mdc-chip-label-text-color: #137333;
-}
-.chip-consejo {
-  --mdc-chip-elevated-container-color: #fef7e0;
-  --mdc-chip-label-text-color: #b06000;
-}
-.chip-solucion {
-  --mdc-chip-elevated-container-color: #fce8e6;
-  --mdc-chip-label-text-color: #c5221f;
-}
-
-// Sección de comentarios
 .seccion-comentarios {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #dadce0;
-  padding: 24px;
+  border-top: 1px solid var(--plot-outline-variant);
 
   h2 {
-    margin: 0 0 20px 0;
-    font-size: 20px;
-    color: #202124;
+    margin: 0 0 var(--plot-esp-lg);
+    @include t.title-lg;
   }
+}
+
+.campo-comentario,
+.campo-edicion {
+  width: 100%;
+}
+
+.acciones-comentar,
+.botones-edicion {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--plot-esp-sm);
 }
 
 .caja-comentar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 24px;
-
-  .campo-comentario {
-    width: 100%;
-  }
-
-  .acciones-comentar {
-    display: flex;
-    justify-content: flex-end;
-  }
+  margin-bottom: var(--plot-esp-xl);
 }
 
 .lista-comentarios {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--plot-esp-md);
 }
 
 .comentario-item {
   display: flex;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid #f1f3f4;
-
-  &:first-child {
-    border-top: none;
-  }
-}
-
-.comentario-avatar-col {
-  flex-shrink: 0;
+  align-items: flex-start;
+  gap: var(--plot-esp-sm);
 
   .avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .avatar-placeholder {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #e8f0fe;
-    color: #1a73e8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 15px;
+    width: 28px;
+    height: 28px;
   }
 }
 
+// Cada comentario en una burbuja gris clara, como en los diseños.
 .comentario-contenido {
   flex: 1;
+  min-width: 0;
+  padding: var(--plot-esp-sm) var(--plot-esp-md);
+  border-radius: var(--plot-radio-campo);
+  background: var(--plot-surface-variant);
 }
 
 .comentario-encabezado {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  margin-bottom: 4px;
+  flex-wrap: wrap;
+  gap: var(--plot-esp-sm);
+  color: var(--plot-on-surface-variant);
 
   .comentario-autor {
-    font-weight: 600;
-    color: #202124;
-  }
-
-  .separador {
-    color: #70757a;
-  }
-
-  .comentario-fecha {
-    color: #70757a;
+    color: var(--plot-on-surface);
+    @include t.label-md;
   }
 
   .etiqueta-editado {
-    font-size: 11px;
-    color: #70757a;
     font-style: italic;
+    @include t.label-md;
+    font-weight: 500;
   }
 
   .espaciador {
@@ -259,70 +222,26 @@
   }
 
   .boton-editar {
-    font-size: 12px;
-    padding: 0 8px;
-    min-width: auto;
-    height: 28px;
-    line-height: 28px;
+    height: 32px;
   }
 }
 
 .comentario-texto {
-  margin: 0;
-  font-size: 14px;
-  color: #3c4043;
-  line-height: 1.5;
+  margin: var(--plot-esp-xs) 0 0;
+  color: var(--plot-on-surface-variant);
   white-space: pre-wrap;
-}
-
-.modo-edicion {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 6px;
-
-  .campo-edicion {
-    width: 100%;
-  }
-
-  .botones-edicion {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
+  overflow-wrap: anywhere;
 }
 
 .cargar-mas-bloque {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #f1f3f4;
+  margin-top: var(--plot-esp-lg);
 }
 
-.mensaje-estado {
-  background: #f8f9fa;
-  border-radius: 8px;
-  padding: 32px 16px;
-  text-align: center;
-  color: #5f6368;
-  font-size: 15px;
-  margin: 16px 0;
-  border: 1px dashed #dadce0;
-
-  &.error-404 {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-
-    h3 {
-      margin: 0;
-      color: #202124;
-    }
-  }
-
-  &.vacio {
-    margin-top: 8px;
-  }
+.aviso-compartido {
+  padding: var(--plot-esp-sm) var(--plot-esp-md);
+  border-radius: var(--plot-radio-campo);
+  background: var(--plot-tertiary-container);
+  color: var(--plot-on-tertiary-container);
 }

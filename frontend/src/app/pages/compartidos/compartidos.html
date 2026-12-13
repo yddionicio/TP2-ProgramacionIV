@@ -1,8 +1,8 @@
 <section class="contenedor">
   <header class="cabecera">
-    <h2>Ideas que te compartieron</h2>
+    <h2 class="titulo-pagina">Ideas que te compartieron</h2>
     @if (total() > 0) {
-      <span class="contador">{{ total() }} {{ total() === 1 ? 'publicación' : 'publicaciones' }}</span>
+      <span class="contador-pildora">{{ total() }} {{ total() === 1 ? 'publicación' : 'publicaciones' }}</span>
     }
   </header>
 
@@ -24,7 +24,7 @@
       <a mat-stroked-button routerLink="/publicaciones">Ir al tablero</a>
     </div>
   } @else {
-    <div class="grilla">
+    <div class="grilla-pareja">
       @for (p of publicaciones(); track p._id) {
         <app-publicacion-card
           [publicacion]="p"

@@ -1,20 +1,30 @@
-<mat-toolbar>
-  <div class="marca">
-    <span class="logo">PLOT</span>
-    <span class="lema">Inspirate. Creá. Compartí.</span>
+<mat-toolbar class="barra">
+  <div class="barra-interna">
+    <div class="marca">
+      <span class="logo-icono" aria-hidden="true">
+        <span class="material-symbols-outlined">push_pin</span>
+      </span>
+      <span class="logo">PLOT</span>
+      <span class="lema">Inspirate. Creá. Compartí.</span>
+    </div>
+
+    <nav class="navegacion" aria-label="Navegación principal">
+      @if (sesion.usuario(); as u) {
+        <a mat-button class="enlace" routerLink="/publicaciones" routerLinkActive="activo" ariaCurrentWhenActive="page">Publicaciones</a>
+        <a mat-button class="enlace" routerLink="/guardados" routerLinkActive="activo" ariaCurrentWhenActive="page">Guardados</a>
+        <a mat-button class="enlace" routerLink="/compartidos" routerLinkActive="activo" ariaCurrentWhenActive="page">Compartidos</a>
+        <a mat-button class="enlace" routerLink="/ranking" routerLinkActive="activo" ariaCurrentWhenActive="page">Ranking</a>
+        <a mat-button class="enlace" routerLink="/dashboard" routerLinkActive="activo" ariaCurrentWhenActive="page" *appSoloAdmin>Panel</a>
+        <a mat-button class="enlace enlace-usuario" routerLink="/mi-perfil" routerLinkActive="activo" ariaCurrentWhenActive="page">
+          <span class="avatar-inicial" aria-hidden="true">{{ u.nombreUsuario.charAt(0).toUpperCase() }}</span>
+          {{ u.nombreUsuario }}
+        </a>
+        <button mat-button class="enlace enlace-salir" (click)="salir()">Salir</button>
+      } @else {
+        <a mat-button class="enlace" routerLink="/login" routerLinkActive="activo" ariaCurrentWhenActive="page">Login</a>
+        <a mat-button class="enlace" routerLink="/registro" routerLinkActive="activo" ariaCurrentWhenActive="page">Registro</a>
+      }
+    </nav>
   </div>
-  <span class="spacer"></span>
-  @if (sesion.usuario(); as u) {
-    <a mat-button routerLink="/publicaciones">Publicaciones</a>
-    <a mat-button routerLink="/guardados">Guardados</a>
-    <a mat-button routerLink="/compartidos">Compartidos</a>
-    <a mat-button routerLink="/ranking">Ranking</a>
-    <a mat-button routerLink="/dashboard" *appSoloAdmin>Panel</a>
-    <a mat-button routerLink="/mi-perfil">{{ u.nombreUsuario }}</a>
-    <button mat-button (click)="salir()">Salir</button>
-  } @else {
-    <a mat-button routerLink="/login">Login</a>
-    <a mat-button routerLink="/registro">Registro</a>
-  }
 </mat-toolbar>
 <router-outlet />

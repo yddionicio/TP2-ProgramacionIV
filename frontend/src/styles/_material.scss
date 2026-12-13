@@ -1,0 +1,128 @@
+// =====================================================================
+// Ajustes del tema de Angular Material para que use los tokens de PLOT.
+// No reemplazamos componentes: solo cambiamos sus variables (tokens)
+// con los mixins *-overrides que trae Material.
+// =====================================================================
+@use '@angular/material' as mat;
+
+@mixin tema-plot {
+  // Colores de sistema (--mat-sys-*). Ojo: el "secondary" de Material
+  // lo usa, por ejemplo, el chip seleccionado; por eso lo alineamos con
+  // primary-container (como en los diseños) y el rojo de guardar queda
+  // aparte, en --plot-secondary.
+  @include mat.theme-overrides(
+    (
+      primary: #0a58ca,
+      on-primary: #ffffff,
+      primary-container: #e8f0fe,
+      on-primary-container: #0a58ca,
+      secondary-container: #e8f0fe,
+      on-secondary-container: #0a58ca,
+      tertiary: #0f766e,
+      error: #ba1a1a,
+      background: #ffffff,
+      surface: #ffffff,
+      surface-container-lowest: #ffffff,
+      surface-container-low: #f8fafc,
+      surface-container: #f3f4f6,
+      surface-container-high: #ffffff,
+      surface-container-highest: #e5e7eb,
+      on-surface: #111827,
+      on-surface-variant: #4b5563,
+      outline: #6b7280,
+      outline-variant: #d1d5db,
+    )
+  );
+
+  // Botones: píldora (M3 ya la usa) con la tipografía label-lg.
+  @include mat.button-overrides(
+    (
+      filled-label-text-font: var(--plot-font),
+      filled-label-text-weight: 600,
+      outlined-label-text-font: var(--plot-font),
+      outlined-label-text-weight: 600,
+      outlined-outline-color: var(--plot-outline-variant),
+      outlined-label-text-color: var(--plot-on-surface),
+      text-label-text-font: var(--plot-font),
+      text-label-text-weight: 600,
+      filled-container-shape: var(--plot-radio-pildora),
+      outlined-container-shape: var(--plot-radio-pildora),
+      text-container-shape: var(--plot-radio-pildora),
+    )
+  );
+
+  // Campos de formulario: borde fino y redondeado de 12px.
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--plot-radio-campo),
+      outlined-outline-color: var(--plot-outline-variant),
+      outlined-hover-outline-color: var(--plot-outline),
+      outlined-focus-outline-color: var(--plot-primary),
+      outlined-label-text-color: var(--plot-on-surface-variant),
+    )
+  );
+
+  @include mat.select-overrides(
+    (
+      panel-background-color: var(--plot-surface),
+    )
+  );
+
+  // Chips de filtro: 12px de radio, seleccionado en primary-container.
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: var(--plot-radio-campo),
+      outline-color: var(--plot-outline-variant),
+      label-text-font: var(--plot-font),
+      label-text-weight: 600,
+      label-text-color: var(--plot-on-surface),
+      elevated-selected-container-color: var(--plot-primary-container),
+      selected-label-text-color: var(--plot-on-primary-container),
+      with-icon-selected-icon-color: var(--plot-on-primary-container),
+    )
+  );
+
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
+      container-text-color: var(--plot-on-surface-variant),
+      container-text-font: var(--plot-font),
+    )
+  );
+
+  // Diálogos: blancos, 24px de radio, título en headline-md.
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--plot-surface),
+      container-shape: var(--plot-radio-grande),
+      subhead-font: var(--plot-font),
+      subhead-size: 20px,
+      subhead-line-height: 26px,
+      subhead-weight: 700,
+      subhead-tracking: -0.2px,
+      subhead-color: var(--plot-on-surface),
+      supporting-text-font: var(--plot-font),
+      supporting-text-color: var(--plot-on-surface-variant),
+    )
+  );
+
+  // Tarjetas: blancas, sin sombra (la separación la da el borde fino).
+  @include mat.card-overrides(
+    (
+      elevated-container-color: var(--plot-surface),
+      elevated-container-elevation: none,
+      elevated-container-shape: var(--plot-radio-tarjeta),
+      title-text-font: var(--plot-font),
+      subtitle-text-font: var(--plot-font),
+    )
+  );
+
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: var(--plot-surface),
+      container-text-color: var(--plot-on-surface),
+      standard-height: 64px,
+      mobile-height: 56px,
+    )
+  );
+}

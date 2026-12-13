@@ -1,0 +1,83 @@
+// =====================================================================
+// Tokens del sistema de diseño PLOT (solo tema claro).
+// Son variables CSS: cualquier componente las usa con var(--plot-...).
+// Si mañana cambia un color, se cambia acá y se actualiza toda la app.
+// =====================================================================
+
+:root {
+  // ---- Colores ----
+  --plot-primary: #0a58ca;
+  --plot-on-primary: #ffffff;
+  --plot-primary-container: #e8f0fe;
+  --plot-on-primary-container: #0a58ca;
+
+  // "secondary" de PLOT = rojo de guardar (no es el secondary de Material)
+  --plot-secondary: #dc2626;
+  --plot-on-secondary: #ffffff;
+  --plot-secondary-container: #fee2e2;
+  --plot-on-secondary-container: #991b1b;
+
+  --plot-tertiary: #0f766e;
+  --plot-on-tertiary: #ffffff;
+  --plot-tertiary-container: #ccfbf1;
+  --plot-on-tertiary-container: #115e59;
+
+  --plot-error: #ba1a1a;
+  --plot-error-container: #ffdad6;
+  --plot-on-error-container: #93000a;
+
+  --plot-surface: #ffffff;
+  --plot-surface-container-low: #eef2ff;
+  --plot-surface-container: #f3f4f6;
+  --plot-surface-container-high: #e5e7eb;
+  --plot-surface-variant: #f8fafc;
+  --plot-on-surface: #111827;
+  --plot-on-surface-variant: #4b5563;
+  --plot-outline: #6b7280;
+  --plot-outline-variant: #d1d5db;
+
+  // ---- Tipografía ----
+  --plot-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --plot-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  // ---- Espaciado (4, 8, 12, 20, 24, 32) ----
+  --plot-esp-xs: 4px;
+  --plot-esp-sm: 8px;
+  --plot-esp-md: 12px;
+  --plot-esp-lg: 20px;
+  --plot-esp-xl: 24px;
+  --plot-esp-seccion: 32px;
+  --plot-margen-pagina: 32px;
+  --plot-ancho-max: 1360px;
+
+  // ---- Formas ----
+  --plot-radio-campo: 12px; // inputs, etiquetas, chips de filtro
+  --plot-radio-tarjeta: 16px; // tarjetas con imagen
+  --plot-radio-grande: 24px; // modales y tarjeta del detalle
+  --plot-radio-pildora: 9999px; // botones, buscador, navegación
+
+  // ---- Movimiento ----
+  --plot-mov-estado: 120ms ease-out;
+  --plot-mov-tarjeta: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --plot-mov-superficie: 240ms cubic-bezier(0.2, 0, 0, 1);
+
+  @media (max-width: 599px) {
+    --plot-margen-pagina: 16px;
+  }
+}
+
+// Si la persona pidió menos movimiento en su sistema, apagamos transiciones.
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --plot-mov-estado: 0ms linear;
+    --plot-mov-tarjeta: 0ms linear;
+    --plot-mov-superficie: 0ms linear;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important; // única excepción: anula también las de Material
+    animation-duration: 0ms !important;
+  }
+}

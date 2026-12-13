@@ -1,17 +1,17 @@
 @if (sesion.usuario(); as u) {
-  <section class="contenedor">
+  <section class="contenedor contenedor-perfil">
     <mat-card class="datos" appResaltar colorResaltado="#f8fafc">
       <img class="foto" [src]="u.imagenPerfil" alt="Foto de perfil" appImagenFallback />
       <div class="info">
-        <h2>{{ u.nombre }} {{ u.apellido }}</h2>
-        <p class="usuario-rol">&#64;{{ u.nombreUsuario }} · <span class="rol">{{ u.perfil }}</span></p>
+        <h2 class="titulo-pagina">{{ u.nombre }} {{ u.apellido }}</h2>
+        <p class="usuario-rol"><span class="mono">&#64;{{ u.nombreUsuario }}</span> <span aria-hidden="true">·</span> <span class="rol">{{ u.perfil }}</span></p>
         <p class="correo">{{ u.correo }}</p>
         <p class="fecha">Fecha de nacimiento: {{ u.fechaNacimiento | date: 'dd/MM/yyyy' }}</p>
         <p class="descripcion">{{ u.descripcion || 'Sin descripción personal todavía.' }}</p>
       </div>
     </mat-card>
 
-    <h3>Mis últimas publicaciones</h3>
+    <h3 class="subtitulo-seccion">Mis últimas publicaciones</h3>
     @if (cargando()) {
       <div class="mensaje-estado">
         <p>Cargando tus publicaciones...</p>
@@ -29,7 +29,11 @@
               <a [routerLink]="['/publicaciones', p._id]" class="enlace-titulo">{{ p.titulo }}</a>
             </h4>
             <p>{{ p.mensaje | truncar: 120 }}</p>
-            <small>{{ p.createdAt | tiempoRelativo }} · ♥ {{ p.likesCount }} · Comentarios: {{ p.comentariosCount ?? 0 }}</small>
+            <small class="metadatos">
+              <span class="mono">{{ p.createdAt | tiempoRelativo }}</span>
+              <span class="dato"><span class="material-symbols-outlined relleno" aria-hidden="true">favorite</span><span class="solo-lectores">Me gusta:</span> <span class="mono">{{ p.likesCount }}</span></span>
+              <span class="dato">Comentarios: <span class="mono">{{ p.comentariosCount ?? 0 }}</span></span>
+            </small>
 
             @if (p.ultimosComentarios && p.ultimosComentarios.length > 0) {
               <div class="comentarios-bloque">
@@ -38,7 +42,7 @@
                   <div class="comentario-linea">
                     <span class="comentario-autor">{{ c.autor.nombreUsuario }}:</span>
                     <span class="comentario-mensaje">{{ c.mensaje | truncar: 90 }}</span>
-                    <small class="comentario-fecha">({{ c.createdAt | tiempoRelativo }})</small>
+                    <small class="comentario-fecha mono">({{ c.createdAt | tiempoRelativo }})</small>
                   </div>
                 }
               </div>
@@ -46,7 +50,7 @@
           </mat-card-content>
         </mat-card>
       } @empty {
-        <div class="mensaje-vacio">
+        <div class="mensaje-estado">
           <p>Todavía no creaste ninguna publicación. ¡Creá una desde la sección Publicaciones!</p>
         </div>
       }

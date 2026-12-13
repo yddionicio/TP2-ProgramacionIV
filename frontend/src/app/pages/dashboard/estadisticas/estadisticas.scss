@@ -1,26 +1,25 @@
+@use '../../../../styles/tipografia' as t;
+
 .estadisticas-contenedor {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--plot-esp-lg);
+}
 
-  .encabezado {
-    h2 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #1e293b;
-    }
-
-    .subtitulo {
-      margin: 4px 0 0;
-      color: #64748b;
-      font-size: 0.9rem;
-    }
+.encabezado {
+  h2 {
+    margin: 0;
+    @include t.headline-md;
   }
 
-  .grid-graficos {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+  .subtitulo {
+    margin: var(--plot-esp-xs) 0 0;
+    color: var(--plot-on-surface-variant);
   }
+}
+
+.grid-graficos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--plot-esp-xl);
 }

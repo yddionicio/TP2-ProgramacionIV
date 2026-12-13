@@ -1,93 +1,158 @@
-.tarjeta { overflow: hidden; border-radius: 16px; }
+@use '../../../styles/tipografia' as tipo;
+
+:host {
+  display: block;
+}
+
+// Tarjeta: borde fino, sin sombra, 16px de radio; sube 2px al pasar el mouse.
+.tarjeta {
+  container-type: inline-size; // permite adaptar la fila de acciones al ancho de la tarjeta
+  overflow: hidden;
+  border: 1px solid var(--plot-outline-variant);
+  transition: transform var(--plot-mov-tarjeta);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  // Tarjetas sin imagen: fondo lavanda y título más grande, como en los diseños.
+  &.solo-texto {
+    background: var(--plot-surface-container-low);
+
+    .titulo {
+      @include tipo.headline-md;
+    }
+  }
+}
+
+.franja-texto {
+  min-width: 0;
+
+  strong {
+    color: var(--plot-on-surface);
+    font-weight: 600;
+  }
+}
 
 .enlace-img {
   display: block;
-  text-decoration: none;
-  cursor: pointer;
+  background: var(--plot-surface-container);
+}
+
+// Las imágenes muy altas no agrandan la tarjeta: se recortan sin deformarse.
+.imagen-tarjeta {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--plot-esp-sm);
+  padding: var(--plot-esp-lg) var(--plot-esp-lg) var(--plot-esp-sm);
 }
 
 .tarjeta-encabezado {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--plot-esp-sm);
+}
 
-  h3 {
-    margin: 0;
-    flex: 1;
-  }
+.titulo {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  @include tipo.title-md;
 }
 
 .enlace-titulo {
-  color: inherit;
+  color: var(--plot-on-surface);
   text-decoration: none;
-  cursor: pointer;
 
   &:hover {
-    color: #1a73e8;
+    color: var(--plot-primary);
     text-decoration: underline;
   }
 }
 
-.chip-set {
+.mensaje {
   margin: 0;
-}
-.chip-categoria {
-  font-size: 11px;
-  min-height: 24px;
-  padding: 0 8px;
-  text-transform: capitalize;
-}
-.chip-idea {
-  --mdc-chip-elevated-container-color: #e8f0fe;
-  --mdc-chip-label-text-color: #1967d2;
-}
-.chip-proyecto {
-  --mdc-chip-elevated-container-color: #e6f4ea;
-  --mdc-chip-label-text-color: #137333;
-}
-.chip-consejo {
-  --mdc-chip-elevated-container-color: #fef7e0;
-  --mdc-chip-label-text-color: #b06000;
-}
-.chip-solucion {
-  --mdc-chip-elevated-container-color: #fce8e6;
-  --mdc-chip-label-text-color: #c5221f;
+  color: var(--plot-on-surface-variant);
+  overflow-wrap: anywhere;
+  @include tipo.body-md;
 }
 
-.autor { display: flex; align-items: center; gap: 6px; opacity: 0.8; }
-.avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-
-// Franja "Te la compartió @…" (solo existe en la pantalla Compartidos)
-.compartido-por {
+.autor {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 8px 16px;
-  background: #f1f5fe;
-  color: #3c4043;
-  font-size: 13px;
+  gap: var(--plot-esp-sm);
+  min-width: 0;
+  color: var(--plot-on-surface-variant);
+  @include tipo.body-md;
+
+  .autor-nombre {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
-mat-card-actions {
+// ---- Fila de acciones: una sola línea, íconos y números alineados ----
+.acciones {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--plot-esp-xs) var(--plot-esp-md) var(--plot-esp-sm);
+  border-top: 1px solid var(--plot-outline-variant);
 
   .espaciador {
     flex: 1;
   }
+}
 
-  // El estado se lee por el texto y el ícono; el color solo acompaña
-  .boton-guardar.activo {
-    background-color: #eef2ff;
+.accion {
+  flex-shrink: 0;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--plot-esp-sm);
+  color: var(--plot-on-surface-variant);
+}
+
+.accion-like.activo {
+  color: var(--plot-secondary);
+}
+
+// El estado se lee por el texto y el ícono; el color solo acompaña.
+.boton-guardar {
+  color: var(--plot-secondary);
+  @include tipo.label-md;
+
+  &.activo {
+    background-color: var(--plot-secondary-container);
+    color: var(--plot-on-secondary-container);
   }
+}
 
-  .boton-comentarios {
-    font-size: 13px;
-    color: #5f6368;
-    min-width: auto;
-    padding: 0 8px;
+.boton-eliminar {
+  color: var(--plot-error);
+}
+
+// En tarjetas angostas, "Eliminar" queda solo como ícono (el texto sigue
+// disponible para lectores de pantalla).
+@container (max-width: 330px) {
+  .texto-eliminar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

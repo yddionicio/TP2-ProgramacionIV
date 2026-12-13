@@ -1,38 +1,67 @@
+@use '../../../styles/tipografia' as tipo;
+
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: min(480px, 80vw);
-  padding-top: 8px;
+  gap: var(--plot-esp-sm);
+  min-width: min(480px, 76vw);
+  padding-top: var(--plot-esp-sm);
 }
-.error, .alerta-error {
-  color: #b3261e;
-  background: #fdf2f2;
-  padding: 8px 12px;
-  border-radius: 4px;
-  font-size: 13px;
-  border: 1px solid #f8d7da;
+
+.error,
+.alerta-error {
+  padding: var(--plot-esp-sm) var(--plot-esp-md);
+  border-radius: var(--plot-radio-campo);
+  background: var(--plot-error-container);
+  color: var(--plot-on-error-container);
+  @include tipo.body-md;
+
+  p {
+    margin: 0;
+  }
 }
+
 .campo-archivo {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: var(--plot-esp-sm);
+  margin-bottom: var(--plot-esp-sm);
 }
+
+// El <label> envuelve al input: hacer clic en cualquier parte abre el selector.
 .etiqueta-archivo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  color: #555;
+  gap: var(--plot-esp-sm);
+  padding: var(--plot-esp-lg);
+  border: 1px dashed var(--plot-outline-variant);
+  border-radius: var(--plot-radio-tarjeta);
+  background: var(--plot-surface-variant);
+  color: var(--plot-on-surface);
+  cursor: pointer;
+  transition: background-color var(--plot-mov-estado);
+  @include tipo.label-md;
+
+  &:hover {
+    background: var(--plot-surface-container-low);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--plot-primary);
+    outline-offset: 2px;
+  }
 }
+
 .archivo-info {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #e8f5e9;
-  color: #2e7d32;
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 13px;
+  gap: var(--plot-esp-sm);
+  flex-wrap: wrap;
+  padding: var(--plot-esp-sm) var(--plot-esp-md);
+  border-radius: var(--plot-radio-campo);
+  background: var(--plot-tertiary-container);
+  color: var(--plot-on-tertiary-container);
+  word-break: break-word;
+  @include tipo.body-md;
 }
